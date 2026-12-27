@@ -1,146 +1,95 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <meta name="theme-color" content="#f7f6f1">
-  <meta name="description" content="Descubre los productos de La Cuevita y prepara tu pedido fácilmente.">
-
-  <title>La Cuevita — Tu tienda cercana</title>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>La Cuevita — Tienda</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="stylesheet" href="css/styles.css">
-
-  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
-
 <body>
-
   <header class="top-bar">
-    <a class="brand" href="./" aria-label="La Cuevita, inicio">
-      <span class="brand-icon">LC</span>
-      <span class="brand-text">
-        <strong>La Cuevita</strong>
-        <small>Tu tienda cercana</small>
-      </span>
-    </a>
-
-    <div class="header-actions">
-
-      <div class="weather-widget" id="weather">
-        <span class="weather-icon" id="weather-icon">☀️</span>
-        <span class="weather-temp" id="weather-temp">--°C</span>
-      </div>
-
-      <div class="theme-switcher" aria-label="Cambiar apariencia">
-        <button id="btn-claro" type="button" title="Modo claro" aria-label="Modo claro">☀</button>
-        <button id="btn-oscuro" type="button" title="Modo oscuro" aria-label="Modo oscuro">🌙</button>
-        <button id="btn-sol" type="button" title="Modo sol" aria-label="Modo sol">🔆</button>
-      </div>
-
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
+      <span class="brand-name">La Cuevita</span>
+    </div>
+    <div class="theme-switcher">
+      <button id="btn-claro" title="Modo claro">☀️</button>
+      <button id="btn-oscuro" title="Modo oscuro">🌙</button>
+      <button id="btn-sol" title="Modo sol">🔆</button>
     </div>
   </header>
 
-  <main class="main-content">
+  <main>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input id="buscador" type="search" placeholder="Buscar producto..." autocomplete="off">
+    </div>
 
-    <section class="hero">
-      <div class="hero-content">
-        <span class="hero-kicker">BIENVENIDO A LA CUEVITA</span>
-        <h1 id="hero-texto">Todo lo que buscas, más cerca.</h1>
-        <p class="hero-description">
-          Explora nuestros productos y prepara tu pedido fácilmente.
-        </p>
-      </div>
+    <nav id="categorias-nav" aria-label="Categorías"></nav>
 
-      <div class="hero-image-wrap">
-        <img
-          id="hero-img"
-          src=""
-          alt="Promoción de La Cuevita"
-          loading="lazy"
-        >
-      </div>
-    </section>
+    <div id="loading" class="loading">Cargando catálogo...</div>
 
-    <section class="shopping-section">
-
-      <div class="section-intro">
-        <div>
-          <span class="section-kicker">NUESTRO CATÁLOGO</span>
-          <h2>Explora y descubre</h2>
-          <p>Encuentra lo que necesitas para tu día.</p>
-        </div>
-      </div>
-
-      <div class="search-container">
-        <span class="search-icon" aria-hidden="true">⌕</span>
-        <input
-          type="search"
-          id="buscador"
-          placeholder="¿Qué estás buscando?"
-          autocomplete="off"
-          aria-label="Buscar productos"
-        >
-      </div>
-
-      <nav id="categorias-nav" aria-label="Categorías de productos"></nav>
-
-      <section id="catalogo" aria-label="Productos disponibles"></section>
-
-    </section>
-
+    <section id="catalogo"></section>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-brand">La Cuevita</div>
-    <p>Gracias por elegirnos.</p>
-    <span>Tu tienda cercana.</span>
-  </footer>
+  <!-- Barra flotante del carrito -->
+  <div id="cart-bar" class="cart-bar hidden">
+    <div class="cart-bar-info">
+      <span id="cart-count">0</span> productos — <strong id="cart-total">$0</strong>
+    </div>
+    <button id="btn-ver-carrito" class="cart-bar-btn">Ver pedido 🛒</button>
+  </div>
 
-  <!-- Tutorial inicial -->
-  <div id="tutorial-modal" class="modal hidden">
-    <div class="modal-content">
+  <!-- Modal de detalle / cantidad -->
+  <div id="producto-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content producto-detalle">
+      <button class="modal-close" id="modal-close" aria-label="Cerrar">✕</button>
+      <div class="detalle-img-wrap">
+        <img id="detalle-img" src="" alt="" loading="lazy">
+      </div>
+      <h2 id="detalle-nombre"></h2>
+      <p id="detalle-precio" class="detalle-precio"></p>
+      <p id="detalle-desc" class="detalle-desc"></p>
+      <p id="detalle-estado" class="detalle-estado"></p>
 
-      <button id="tutorial-skip" class="skip-btn" type="button">
-        Saltar
-      </button>
+      <div class="cantidad-control">
+        <button id="qty-minus" aria-label="Restar">−</button>
+        <input id="qty-input" type="number" min="1" value="1" inputmode="numeric">
+        <button id="qty-plus" aria-label="Sumar">+</button>
+      </div>
 
-      <img id="tutorial-avatar" src="" alt="Asistente">
-
-      <img id="tutorial-captura" src="" alt="Ejemplo del tutorial">
-
-      <p id="tutorial-texto"></p>
-
-      <button id="tutorial-next" type="button">
-        Siguiente
-      </button>
-
+      <button id="btn-add-cart" class="detalle-cta">Agregar al pedido 🛒</button>
     </div>
   </div>
 
-  <script src="js/app.js"></script>
-  <script src="js/geo.js"></script>
-  <script src="js/tutorial.js"></script>
+  <!-- Modal del carrito / carrito lateral -->
+  <div id="cart-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content cart-content">
+      <button class="modal-close" id="cart-close" aria-label="Cerrar">✕</button>
+      <h2>Tu pedido</h2>
+      <div id="cart-items" class="cart-items"></div>
+
+      <div class="cart-total-row">
+        <span>Total estimado:</span>
+        <strong id="cart-modal-total">$0</strong>
+      </div>
+
+      <div class="cart-actions">
+        <button id="btn-enviar-wa" class="detalle-cta">Enviar por WhatsApp 💬</button>
+        <button id="btn-enviar-sms" class="detalle-cta secondary">Enviar por SMS ✉️</button>
+        <button id="btn-vaciar" class="detalle-cta danger">Vaciar pedido 🗑️</button>
+      </div>
+      <p class="cart-hint">Tus productos quedan guardados en este móvil aunque no tengas internet.</p>
+    </div>
+  </div>
 
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/cuevita-catalogo/sw.js');
+      navigator.serviceWorker.register('./sw.js');
     }
-
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
-
-    OneSignalDeferred.push(async function(OneSignal) {
-      await OneSignal.init({
-        appId: "TU_ONESIGNAL_APP_ID",
-        serviceWorkerPath: "/cuevita-catalogo/push/onesignal/OneSignalSDKWorker.js",
-        serviceWorkerParam: {
-          scope: "/cuevita-catalogo/push/onesignal/"
-        }
-      });
-    });
   </script>
-
+  <script src="js/app.js"></script>
 </body>
 </html>
