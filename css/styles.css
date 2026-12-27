@@ -1,0 +1,156 @@
+:root {
+  --bg: #ffffff;
+  --text: #000000;
+  --accent: #000000;
+  --card-bg: #f5f5f5;
+  --font-size: 16px;
+}
+
+body.dark {
+  --bg: #121212;
+  --text: #ffffff;
+  --accent: #ffcc00;
+  --card-bg: #1e1e1e;
+}
+
+body.sun {
+  --bg: #000000;
+  --text: #ffffff;
+  --accent: #ffff00;
+  --card-bg: #111111;
+  --font-size: 20px;
+  font-weight: 600;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--font-size);
+  font-family: system-ui, -apple-system, sans-serif;
+  margin: 0;
+  transition: background 0.3s, color 0.3s;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--card-bg);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.weather-widget {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.weather-icon {
+  font-size: 1.4em;
+  animation: float 2s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.theme-switcher button {
+  background: var(--accent);
+  color: var(--bg);
+  border: 2px solid var(--text);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 1em;
+  cursor: pointer;
+  margin-left: 4px;
+}
+
+.hero {
+  position: relative;
+  text-align: center;
+  padding: 20px;
+}
+
+.hero img {
+  max-width: 100%;
+  border-radius: 12px;
+}
+
+#categorias-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+#categorias-nav button {
+  background: var(--card-bg);
+  color: var(--text);
+  border: 2px solid var(--accent);
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 0.95em;
+  cursor: pointer;
+}
+
+#catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  padding: 16px;
+}
+
+.producto {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid var(--accent);
+}
+
+.producto.agotado {
+  opacity: 0.5;
+}
+
+.producto img {
+  width: 100%;
+  border-radius: 8px;
+  loading: lazy;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-content {
+  background: var(--bg);
+  color: var(--text);
+  padding: 24px;
+  border-radius: 16px;
+  max-width: 90%;
+  text-align: center;
+}
+
+.skip-btn {
+  float: right;
+  background: transparent;
+  border: 1px solid var(--text);
+  color: var(--text);
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
