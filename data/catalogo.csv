@@ -1,5 +1,5 @@
 id,categoria,nombre,precio,imagen_url,descripcion,agotado,stock,destacado
-2,Alimentos y conservas,Pasta de tomate,1250,https://i.postimg.cc/gjjYPTNv/pasta_tomate_precio_350.png,Paquete,no,pocas,NO
+2,Alimentos y conservas,Pasta de tomate,1250,https://i.postimg.cc/gjjYPTNv/pasta_tomate_precio_350.png,Paquete,no,disponible,NO
 3,Alimentos y conservas,Pimiento fresco,750,https://i.postimg.cc/4yyJTSBj/pimiento_presio_750.png,Unidad,no,disponible,NO
 4,Alimentos y conservas,Café Dualis 250g,1450,https://i.postimg.cc/WbZBX2hN/cafe_dualis_250_g_precio_1450.png,Paquete 250g,no,disponible,SI
 5,Alimentos y conservas,Café Dufiltro 250g,1450,https://i.postimg.cc/hG26fv31/cafe_Dufiltro_250_g_precio_1450.png,Paquete 250g,no,disponible,NO
