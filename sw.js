@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cuevita-catalogo-v5';
+const CACHE_NAME = 'cuevita-catalogo-v6';
 
 const ASSETS = [
   './',
