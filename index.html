@@ -4,15 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>La Cuevita — Tienda</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icons/icon-192.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="./css/styles.css">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
 <body>
   <header class="top-bar">
     <div class="brand">
-      <img src="icons/icon-192.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
+      <img src="./icons/icon-192.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
       <span class="brand-name">La Cuevita</span>
     </div>
     <div class="theme-switcher">
@@ -86,25 +86,7 @@
     </div>
   </div>
 
-  <!-- Modal de tutorial (primera visita) -->
-  <div id="tutorial-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-content tutorial-content">
-      <button id="tutorial-skip" class="skip-btn">Saltar</button>
-      <img id="tutorial-avatar" src="" alt="Avatar" class="tutorial-avatar" onerror="this.style.display='none'">
-      <img id="tutorial-captura" src="" alt="Paso" class="tutorial-captura" onerror="this.style.display='none'">
-      <p id="tutorial-texto"></p>
-      <button id="tutorial-next" class="detalle-cta">Siguiente</button>
-    </div>
-  </div>
-
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js');
-    }
-  </script>
-  <script src="js/app.js"></script>
-  <script src="js/tutorial.js"></script>
-  <script src="js/geo.js"></script>
+  <script src="./js/app.js"></script>
 
   <!-- OneSignal -->
   <script>
