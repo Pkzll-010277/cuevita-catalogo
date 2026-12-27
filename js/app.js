@@ -202,9 +202,12 @@ function renderizarProductos() {
   });
 }
 
+
 // ===== MODAL DE DETALLE =====
 function abrirModal(p) {
   const modal = document.getElementById('producto-modal');
+  if (!modal) return;
+
   const img = document.getElementById('detalle-img');
   const nombre = document.getElementById('detalle-nombre');
   const precio = document.getElementById('detalle-precio');
@@ -212,7 +215,10 @@ function abrirModal(p) {
   const estado = document.getElementById('detalle-estado');
   const wa = document.getElementById('detalle-wa');
 
+  if (!img || !nombre || !precio || !desc || !estado || !wa) return;
+
   const imgUrl = p.imagen_url || p.imagen || '';
+
   if (imgUrl) {
     img.src = imgUrl;
     img.style.display = 'block';
@@ -241,25 +247,38 @@ function abrirModal(p) {
     estado.className = 'detalle-estado estado-pill disponible';
   }
 
-  const msg = encodeURIComponent(`Hola, quiero información sobre: ${p.nombre} ($${p.precio})`);
-  wa.href = `https://wa.me/${WHATSAPP_NUM}?text=${msg}`;
+  const msg = encodeURIComponent(
+    `Hola, quiero información sobre: ${p.nombre} ($${p.precio})`
+  );
 
+  wa.href = `https://wa.me/${WHATSAPP_NUM}?text=${msg}`;
   modal.classList.remove('hidden');
 }
 
-document.getElementById('modal-close').onclick = () => {
-  document.getElementById('producto-modal').classList.add('hidden');
-};
-document.getElementById('producto-modal').addEventListener('click', e => {
-  if (e.target.id === 'producto-modal') {
-    e.currentTarget.classList.add('hidden');
-  }
-});
+// Eventos del modal: solo si existe en el HTML
+const modal = document.getElementById('producto-modal');
+const modalClose = document.getElementById('modal-close');
 
-// ===== BARRA INFERIOR =====
-document.getElementById('btn-top').onclick = () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-};
+if (modalClose && modal) {
+  modalClose.onclick = () => modal.classList.add('hidden');
+}
+
+if (modal) {
+  modal.addEventListener('click', e => {
+    if (e.target === modal) {
+      modal.classList.add('hidden');
+    }
+  });
+}
+
+// ===== BARRA SUPERIOR =====
+const btnTop = document.getElementById('btn-top');
+
+if (btnTop) {
+  btnTop.onclick = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+}
 
 // ===== INIT =====
 cargarCatalogo();
