@@ -81,7 +81,7 @@ async function cargarCatalogo() {
 
   if (!texto && 'caches' in window) {
     try {
-      const cache = await caches.open('cuevita-catalogo-v2');
+      const cache = await caches.open('cuevita-catalogo-v3');
       const cached = await cache.match(CSV_URL);
       if (cached) texto = await cached.text();
     } catch (e) {}
