@@ -23,7 +23,7 @@ document.getElementById('btn-sol').onclick = () => {
   localStorage.setItem('tema', 'sol');
 };
 
-// ===== CSV PARSER ROBUSTO =====
+// ===== CSV PARSER =====
 function parseCSV(text) {
   if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
   const rows = [];
@@ -67,9 +67,11 @@ let productos = [];
 let categoriaActiva = 'todas';
 let textoBusqueda = '';
 const CSV_URL = 'data/catalogo.csv';
+const WHATSAPP_NUM = '5356382909';
 
 // ===== CARGAR =====
 async function cargarCatalogo() {
+  const loading = document.getElementById('loading');
   let texto = null;
 
   try {
@@ -79,7 +81,7 @@ async function cargarCatalogo() {
 
   if (!texto && 'caches' in window) {
     try {
-      const cache = await caches.open('cuevita-catalogo-v1');
+      const cache = await caches.open('cuevita-catalogo-v2');
       const cached = await cache.match(CSV_URL);
       if (cached) texto = await cached.text();
     } catch (e) {}
@@ -104,6 +106,7 @@ async function cargarCatalogo() {
     return db - da;
   });
 
+  if (loading) loading.style.display = 'none';
   renderizarCategorias();
   renderizarProductos();
 }
@@ -159,15 +162,21 @@ function renderizarProductos() {
     return;
   }
 
-  cont.innerHTML = lista.map(p => {
+  cont.innerHTML = lista.map((p, idx) => {
     const estado = (p.estado || p.stock || '').toLowerCase();
     const agotado = (p.agotado || '').toLowerCase() === 'si' || estado === 'agotado';
     const pocas = estado === 'pocas';
     const destacado = (p.destacado || '').toUpperCase() === 'SI';
     const img = p.imagen_url || p.imagen || '';
 
+    let estadoLabel = 'Disponible';
+    let estadoClass = 'disponible';
+    if (agotado) { estadoLabel = 'Agotado'; estadoClass = 'agotado'; }
+    else if (pocas) { estadoLabel = '¡Últimas unidades!'; estadoClass = 'pocas'; }
+
     return `
-      <div class="producto ${agotado ? 'agotado' : ''}">
+      <div class="producto ${agotado ? 'agotado' : ''}" style="animation-delay:${Math.min(idx * 0.04, 0.4)}s" data-nombre="${p.nombre}">
+        ${destacado ? '<span class="badge-destacado">⭐ Destacado</span>' : ''}
         <div class="img-wrap">
           ${img
             ? `<img src="${img}" alt="${p.nombre}" loading="lazy"
@@ -175,18 +184,82 @@ function renderizarProductos() {
             : `<div class="sin-img-fallback">${(p.nombre || '?').charAt(0).toUpperCase()}</div>`
           }
         </div>
-        <h3>${destacado ? '⭐ ' : ''}${p.nombre || 'Sin nombre'}</h3>
+        <h3>${p.nombre || 'Sin nombre'}</h3>
+        <p class="desc">${p.descripcion || ''}</p>
         <p class="precio">$${p.precio || '0'}</p>
-        ${p.descripcion ? `<p class="desc">${p.descripcion}</p>` : ''}
-        ${agotado
-          ? '<p class="agotado-label">Agotado</p>'
-          : pocas
-            ? '<p class="pocas-label">¡Últimas unidades!</p>'
-            : '<p class="disponible">Disponible</p>'}
+        <span class="estado-pill ${estadoClass}">${estadoLabel}</span>
       </div>
     `;
   }).join('');
+
+  // Agregar click a cada tarjeta para abrir el modal
+  cont.querySelectorAll('.producto').forEach(el => {
+    el.addEventListener('click', () => {
+      const nombre = el.getAttribute('data-nombre');
+      const p = lista.find(x => x.nombre === nombre);
+      if (p) abrirModal(p);
+    });
+  });
 }
+
+// ===== MODAL DE DETALLE =====
+function abrirModal(p) {
+  const modal = document.getElementById('producto-modal');
+  const img = document.getElementById('detalle-img');
+  const nombre = document.getElementById('detalle-nombre');
+  const precio = document.getElementById('detalle-precio');
+  const desc = document.getElementById('detalle-desc');
+  const estado = document.getElementById('detalle-estado');
+  const wa = document.getElementById('detalle-wa');
+
+  const imgUrl = p.imagen_url || p.imagen || '';
+  if (imgUrl) {
+    img.src = imgUrl;
+    img.style.display = 'block';
+    img.onerror = () => { img.style.display = 'none'; };
+  } else {
+    img.style.display = 'none';
+  }
+
+  nombre.textContent = p.nombre || 'Sin nombre';
+  precio.textContent = `$${p.precio || '0'}`;
+  desc.textContent = p.descripcion || '';
+  desc.style.display = p.descripcion ? 'block' : 'none';
+
+  const estadoReal = (p.estado || p.stock || '').toLowerCase();
+  const agotado = (p.agotado || '').toLowerCase() === 'si' || estadoReal === 'agotado';
+  const pocas = estadoReal === 'pocas';
+
+  if (agotado) {
+    estado.textContent = 'Agotado';
+    estado.className = 'detalle-estado estado-pill agotado';
+  } else if (pocas) {
+    estado.textContent = '¡Últimas unidades!';
+    estado.className = 'detalle-estado estado-pill pocas';
+  } else {
+    estado.textContent = 'Disponible';
+    estado.className = 'detalle-estado estado-pill disponible';
+  }
+
+  const msg = encodeURIComponent(`Hola, quiero información sobre: ${p.nombre} ($${p.precio})`);
+  wa.href = `https://wa.me/${WHATSAPP_NUM}?text=${msg}`;
+
+  modal.classList.remove('hidden');
+}
+
+document.getElementById('modal-close').onclick = () => {
+  document.getElementById('producto-modal').classList.add('hidden');
+};
+document.getElementById('producto-modal').addEventListener('click', e => {
+  if (e.target.id === 'producto-modal') {
+    e.currentTarget.classList.add('hidden');
+  }
+});
+
+// ===== BARRA INFERIOR =====
+document.getElementById('btn-top').onclick = () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
 
 // ===== INIT =====
 cargarCatalogo();
