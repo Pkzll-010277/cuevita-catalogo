@@ -7,30 +7,108 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="stylesheet" href="css/styles.css">
-  <!-- OneSignal SDK -->
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
 <body>
-  <!-- ... (todo tu HTML igual que antes) ... -->
+  <header class="top-bar">
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
+      <span class="brand-name">La Cuevita</span>
+    </div>
+    <div class="theme-switcher">
+      <button id="btn-claro" title="Modo claro" aria-label="Modo claro">☀️</button>
+      <button id="btn-oscuro" title="Modo oscuro" aria-label="Modo oscuro">🌙</button>
+      <button id="btn-sol" title="Modo sol" aria-label="Modo sol">🔆</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input id="buscador" type="search" placeholder="Buscar producto..." autocomplete="off">
+    </div>
+
+    <nav id="categorias-nav" aria-label="Categorías"></nav>
+
+    <div id="loading" class="loading">Cargando catálogo...</div>
+
+    <section id="catalogo"></section>
+  </main>
+
+  <!-- Barra flotante del carrito -->
+  <div id="cart-bar" class="cart-bar hidden">
+    <div class="cart-bar-info">
+      <span id="cart-count">0</span> productos — <strong id="cart-total">$0</strong>
+    </div>
+    <button id="btn-ver-carrito" class="cart-bar-btn">Ver pedido 🛒</button>
+  </div>
+
+  <!-- Modal de detalle / cantidad -->
+  <div id="producto-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content producto-detalle">
+      <button class="modal-close" id="modal-close" aria-label="Cerrar">✕</button>
+      <div class="detalle-img-wrap">
+        <img id="detalle-img" src="" alt="" loading="lazy">
+      </div>
+      <h2 id="detalle-nombre"></h2>
+      <p id="detalle-precio" class="detalle-precio"></p>
+      <p id="detalle-desc" class="detalle-desc"></p>
+      <p id="detalle-estado" class="detalle-estado"></p>
+
+      <div class="cantidad-control">
+        <button id="qty-minus" aria-label="Restar">−</button>
+        <input id="qty-input" type="number" min="1" value="1" inputmode="numeric">
+        <button id="qty-plus" aria-label="Sumar">+</button>
+      </div>
+
+      <button id="btn-add-cart" class="detalle-cta">Agregar al pedido 🛒</button>
+    </div>
+  </div>
+
+  <!-- Modal del carrito -->
+  <div id="cart-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content cart-content">
+      <button class="modal-close" id="cart-close" aria-label="Cerrar">✕</button>
+      <h2>Tu pedido</h2>
+      <div id="cart-items" class="cart-items"></div>
+
+      <div class="cart-total-row">
+        <span>Total estimado:</span>
+        <strong id="cart-modal-total">$0</strong>
+      </div>
+
+      <div class="cart-actions">
+        <button id="btn-enviar-wa" class="detalle-cta">Enviar por WhatsApp 💬</button>
+        <button id="btn-enviar-sms" class="detalle-cta secondary">Enviar por SMS ✉️</button>
+        <button id="btn-vaciar" class="detalle-cta danger">Vaciar pedido 🗑️</button>
+      </div>
+      <p class="cart-hint">Tus productos quedan guardados en este móvil aunque no tengas internet.</p>
+    </div>
+  </div>
 
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js');
     }
   </script>
+  <script src="js/app.js"></script>
 
-  <!-- OneSignal init -->
+  <!-- OneSignal -->
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     OneSignalDeferred.push(async function(OneSignal) {
-      await OneSignal.init({
-        appId: "f1af1942-8c68-4da3-8430-625bba7d6fb1",
-        serviceWorkerPath: "./push/onesignal/OneSignalSDKWorker.js",
-        serviceWorkerParam: { scope: "./push/onesignal/" }
-      });
+      try {
+        await OneSignal.init({
+          appId: "f1af1942-8c68-4da3-8430-625bba7d6fb1",
+          serviceWorkerPath: "./push/onesignal/OneSignalSDKWorker.js",
+          serviceWorkerParam: { scope: "./push/onesignal/" }
+        });
+        // Opcional: mostrar el prompt de suscripción nativo
+        // await OneSignal.Slidedown.promptPush();
+      } catch (err) {
+        console.warn('OneSignal no se pudo inicializar:', err);
+      }
     });
   </script>
-
-  <script src="js/app.js"></script>
 </body>
 </html>
