@@ -43,3 +43,5 @@ id,categoria,nombre,precio,imagen_url,descripcion,agotado,stock,destacado
 44,Ropa y calzado,Tenis Warior 3,0,https://i.postimg.cc/bJv3VR6k/tenis-warior.png,,no,disponible,NO
 45,Ropa y calzado,conjunto mujer,6500,https://i.postimg.cc/htbckKjY/1798404803344.jpg,,no,disponible,NO
 46,Ropa y calzado,conjunto de mujer,4800,https://i.postimg.cc/TYbRcVvS/1798404973327.jpg,bleiser y pantalón,no,disponible,NO
+47,juguetes,Robot volador,6000,https://i.postimg.cc/52C66X3G/1798239497362.jpg,,no,disponible,NO
+48,juguetes,carro Stich,6000,https://i.postimg.cc/wjm771VZ/1798240790848.jpg,,no,disponible,NO
