@@ -1,5 +1,0 @@
-id,categoria,nombre,precio,imagen_url,agotado,stock
-1,Refrescos,Cola 350ml,1.50,https://ejemplo.com/cola.jpg,no,50
-2,Refrescos,Agua 500ml,1.00,https://ejemplo.com/agua.jpg,no,200
-3,Snacks,Papas fritas,2.00,https://ejemplo.com/papas.jpg,si,0
-4,Dulces,Chocolate,3.50,https://ejemplo.com/chocolate.jpg,no,30
