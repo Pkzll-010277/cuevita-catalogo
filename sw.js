@@ -1,12 +1,10 @@
-const CACHE_NAME = 'cuevita-v4';
+const CACHE_NAME = 'cuevita-catalogo-v1';
 
 const ASSETS = [
   './',
   './index.html',
   './css/styles.css',
   './js/app.js',
-  './js/geo.js',
-  './js/tutorial.js',
   './manifest.json',
   './data/catalogo.csv'
 ];
@@ -15,7 +13,7 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache =>
       Promise.all(ASSETS.map(url =>
-        cache.add(url).catch(err => console.warn('No se pudo cachear:', url, err))
+        cache.add(url).catch(() => null)
       ))
     )
   );
