@@ -1,14 +1,24 @@
-const CACHE_NAME = 'cuevita-catalogo-v4';
+const CACHE_NAME = 'cuevita-catalogo-v5';
+
 const ASSETS = [
-  './', './index.html', './css/styles.css', './js/app.js',
-  './manifest.json', './data/catalogo.csv',
-  './icons/icon-192.png', './icons/icon-512.png'
+  './',
+  './index.html',
+  './css/styles.css',
+  './js/app.js',
+  './js/tutorial.js',
+  './js/geo.js',
+  './manifest.json',
+  './data/catalogo.csv',
+  './icons/icon-192.png',
+  './icons/icon-512.png'
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache =>
-      Promise.all(ASSETS.map(url => cache.add(url).catch(() => null)))
+      Promise.all(ASSETS.map(url =>
+        cache.add(url).catch(() => null)
+      ))
     )
   );
   self.skipWaiting();
@@ -25,8 +35,6 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
-
-  // No interceptar OneSignal ni APIs externas
   if (url.origin !== location.origin) return;
 
   if (url.pathname.endsWith('catalogo.csv')) {
