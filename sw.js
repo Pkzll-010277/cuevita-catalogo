@@ -1,20 +1,23 @@
-const CACHE_NAME = 'cuevita-v1';
+const CACHE_NAME = 'cuevita-v4';
+
 const ASSETS = [
-  '/cuevita-catalogo/',
-  '/cuevita-catalogo/index.html',
-  '/cuevita-catalogo/css/styles.css',
-  '/cuevita-catalogo/js/app.js',
-  '/cuevita-catalogo/js/geo.js',
-  '/cuevita-catalogo/js/tutorial.js',
-  '/cuevita-catalogo/manifest.json',
-  '/cuevita-catalogo/data/catalogo.csv',
-  '/cuevita-catalogo/icons/icon-192.png',
-  '/cuevita-catalogo/icons/icon-512.png'
+  './',
+  './index.html',
+  './css/styles.css',
+  './js/app.js',
+  './js/geo.js',
+  './js/tutorial.js',
+  './manifest.json',
+  './data/catalogo.csv'
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(cache =>
+      Promise.all(ASSETS.map(url =>
+        cache.add(url).catch(err => console.warn('No se pudo cachear:', url, err))
+      ))
+    )
   );
   self.skipWaiting();
 });
@@ -30,15 +33,15 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
+  if (url.origin !== location.origin) return;
 
-  // CSV: Stale-While-Revalidate (devuelve caché, actualiza en background)
   if (url.pathname.endsWith('catalogo.csv')) {
     event.respondWith(
       caches.open(CACHE_NAME).then(cache =>
         cache.match(event.request).then(cached => {
-          const fetchPromise = fetch(event.request).then(response => {
-            cache.put(event.request, response.clone());
-            return response;
+          const fetchPromise = fetch(event.request).then(res => {
+            if (res.ok) cache.put(event.request, res.clone());
+            return res;
           }).catch(() => cached);
           return cached || fetchPromise;
         })
@@ -47,18 +50,17 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Resto: Cache-First
   event.respondWith(
     caches.match(event.request).then(cached => {
-      return cached || fetch(event.request).then(response => {
-        if (response.status === 200) {
-          const clone = response.clone();
+      return cached || fetch(event.request).then(res => {
+        if (res.ok && event.request.method === 'GET') {
+          const clone = res.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
         }
-        return response;
+        return res;
       }).catch(() => {
         if (event.request.mode === 'navigate') {
-          return caches.match('/cuevita-catalogo/index.html');
+          return caches.match('./index.html');
         }
       });
     })
