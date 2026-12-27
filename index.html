@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>La Cuevita — Catálogo</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
@@ -10,14 +10,14 @@
 </head>
 <body>
   <header class="top-bar">
-    <div class="weather-widget" id="weather">
-      <span class="weather-icon" id="weather-icon">☀️</span>
-      <span class="weather-temp" id="weather-temp">--°C</span>
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
+      <span class="brand-name">La Cuevita</span>
     </div>
     <div class="theme-switcher">
-      <button id="btn-claro" title="Modo claro">☀</button>
-      <button id="btn-oscuro" title="Modo oscuro">🌙</button>
-      <button id="btn-sol" title="Modo sol">🔆</button>
+      <button id="btn-claro" title="Modo claro" aria-label="Modo claro">☀️</button>
+      <button id="btn-oscuro" title="Modo oscuro" aria-label="Modo oscuro">🌙</button>
+      <button id="btn-sol" title="Modo sol" aria-label="Modo sol">🔆</button>
     </div>
   </header>
 
@@ -27,23 +27,45 @@
       <h1 id="hero-texto"></h1>
     </section>
 
-    <div class="buscador-wrap">
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
       <input id="buscador" type="search" placeholder="Buscar producto..." autocomplete="off">
     </div>
 
-    <nav id="categorias-nav"></nav>
+    <nav id="categorias-nav" aria-label="Categorías"></nav>
+
+    <div id="loading" class="loading">Cargando catálogo...</div>
 
     <section id="catalogo"></section>
   </main>
 
-  <!-- Modal tutorial (oculto hasta que exista) -->
-  <div id="tutorial-modal" class="modal hidden">
-    <div class="modal-content">
-      <button id="tutorial-skip" class="skip-btn">Saltar</button>
-      <img id="tutorial-avatar" src="" alt="Avatar">
-      <img id="tutorial-captura" src="" alt="Paso">
-      <p id="tutorial-texto"></p>
-      <button id="tutorial-next">Siguiente</button>
+  <!-- Barra inferior de acciones -->
+  <footer class="bottom-bar">
+    <a class="bottom-btn" href="tel:56382909">
+      <span>📞</span><span>Llamar</span>
+    </a>
+    <a class="bottom-btn primary" href="https://wa.me/5356382909?text=Hola,%20quiero%20informaci%C3%B3n%20sobre%20un%20producto" target="_blank" rel="noopener">
+      <span>💬</span><span>Escribir</span>
+    </a>
+    <button class="bottom-btn" id="btn-top" title="Ir arriba">
+      <span>⬆️</span><span>Inicio</span>
+    </button>
+  </footer>
+
+  <!-- Modal de detalle de producto -->
+  <div id="producto-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content producto-detalle">
+      <button class="modal-close" id="modal-close" aria-label="Cerrar">✕</button>
+      <div class="detalle-img-wrap">
+        <img id="detalle-img" src="" alt="" loading="lazy">
+      </div>
+      <h2 id="detalle-nombre"></h2>
+      <p id="detalle-precio" class="detalle-precio"></p>
+      <p id="detalle-desc" class="detalle-desc"></p>
+      <p id="detalle-estado" class="detalle-estado"></p>
+      <a id="detalle-wa" class="detalle-cta" href="#" target="_blank" rel="noopener">
+        Consultar por WhatsApp
+      </a>
     </div>
   </div>
 
