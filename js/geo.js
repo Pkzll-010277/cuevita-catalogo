@@ -1,5 +1,5 @@
-// Coordenadas del punto de venta (San Miguel, La Habana aproximado; ajustar)
-const PUNTO_VENTA = { lat: 23.0897, lng: -82.3745 };
+// Coordenadas de Plaza Vieja, La Habana Vieja (para pruebas)
+const PUNTO_VENTA = { lat: 23.1356, lng: -82.3530 };
 const RADIO_METROS = 200;
 
 function haversine(lat1, lon1, lat2, lon2) {
@@ -18,7 +18,6 @@ function iniciarGeocerca() {
   if (!('geolocation' in navigator)) return;
   if (!('Notification' in window)) return;
 
-  // Si aún no ha dado permiso, pedirlo al iniciar
   if (Notification.permission === 'default') {
     Notification.requestPermission().catch(() => {});
   }
@@ -28,6 +27,8 @@ function iniciarGeocerca() {
       pos.coords.latitude, pos.coords.longitude,
       PUNTO_VENTA.lat, PUNTO_VENTA.lng
     );
+
+    console.log('Distancia a Plaza Vieja:', Math.round(dist), 'metros');
 
     if (dist < RADIO_METROS && !avisoEnviado) {
       avisoEnviado = true;
@@ -46,7 +47,6 @@ function iniciarGeocerca() {
   });
 }
 
-// Iniciar solo si el documento ya cargó
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', iniciarGeocerca);
 } else {
