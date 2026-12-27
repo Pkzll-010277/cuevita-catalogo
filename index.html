@@ -86,12 +86,25 @@
     </div>
   </div>
 
+  <!-- Modal de tutorial (primera visita) -->
+  <div id="tutorial-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content tutorial-content">
+      <button id="tutorial-skip" class="skip-btn">Saltar</button>
+      <img id="tutorial-avatar" src="" alt="Avatar" class="tutorial-avatar" onerror="this.style.display='none'">
+      <img id="tutorial-captura" src="" alt="Paso" class="tutorial-captura" onerror="this.style.display='none'">
+      <p id="tutorial-texto"></p>
+      <button id="tutorial-next" class="detalle-cta">Siguiente</button>
+    </div>
+  </div>
+
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js');
     }
   </script>
   <script src="js/app.js"></script>
+  <script src="js/tutorial.js"></script>
+  <script src="js/geo.js"></script>
 
   <!-- OneSignal -->
   <script>
@@ -103,8 +116,6 @@
           serviceWorkerPath: "./push/onesignal/OneSignalSDKWorker.js",
           serviceWorkerParam: { scope: "./push/onesignal/" }
         });
-        // Opcional: mostrar el prompt de suscripción nativo
-        // await OneSignal.Slidedown.promptPush();
       } catch (err) {
         console.warn('OneSignal no se pudo inicializar:', err);
       }
