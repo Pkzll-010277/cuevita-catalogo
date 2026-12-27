@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cuevita-catalogo-v1';
+const CACHE_NAME = 'cuevita-catalogo-v2';
 
 const ASSETS = [
   './',
@@ -6,7 +6,9 @@ const ASSETS = [
   './css/styles.css',
   './js/app.js',
   './manifest.json',
-  './data/catalogo.csv'
+  './data/catalogo.csv',
+  './icons/icon-192.png',
+  './icons/icon-512.png'
 ];
 
 self.addEventListener('install', event => {
