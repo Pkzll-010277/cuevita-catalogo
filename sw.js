@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cuevita-catalogo-v3';
+const CACHE_NAME = 'cuevita-catalogo-v4';
 const ASSETS = [
   './', './index.html', './css/styles.css', './js/app.js',
   './manifest.json', './data/catalogo.csv',
@@ -25,6 +25,8 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
+
+  // No interceptar OneSignal ni APIs externas
   if (url.origin !== location.origin) return;
 
   if (url.pathname.endsWith('catalogo.csv')) {
