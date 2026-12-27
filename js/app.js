@@ -1,5 +1,5 @@
 // =====================================================
-// LA CUEVITA - APP PRINCIPAL
+// LA CUEVITA - TIENDA PWA
 // =====================================================
 
 // ===== TEMAS =====
@@ -23,7 +23,13 @@ document.getElementById('btn-sol').onclick = () => {
   localStorage.setItem('tema', 'sol');
 };
 
-// ===== CSV PARSER =====
+// ===== CONFIG =====
+const CSV_URL = 'data/catalogo.csv';
+const WHATSAPP_NUM = '5356382909';
+const SMS_NUM = '+5356382909';
+const CACHE_CART_KEY = 'carrito_cuevita';
+
+// ===== PARSER CSV =====
 function parseCSV(text) {
   if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
   const rows = [];
@@ -53,23 +59,18 @@ function parseCSV(text) {
     });
 }
 
-// ===== RESPALDO =====
-const PRODUCTOS_RESPALDO = [
-  {
-    id: '1', categoria: 'Alimentos y conservas', nombre: 'Pasta de tomate',
-    precio: '350', imagen_url: '', descripcion: 'Paquete',
-    estado: 'pocas', destacado: 'NO'
-  }
-];
-
 // ===== ESTADO =====
 let productos = [];
 let categoriaActiva = 'todas';
 let textoBusqueda = '';
-const CSV_URL = 'data/catalogo.csv';
-const WHATSAPP_NUM = '5356382909';
+let carrito = [];
 
-// ===== CARGAR =====
+// Cargar carrito guardado
+try {
+  carrito = JSON.parse(localStorage.getItem(CACHE_CART_KEY) || '[]');
+} catch (e) { carrito = []; }
+
+// ===== CARGAR CATÁLOGO =====
 async function cargarCatalogo() {
   const loading = document.getElementById('loading');
   let texto = null;
@@ -97,7 +98,7 @@ async function cargarCatalogo() {
   }
 
   if (!productos || productos.length === 0) {
-    productos = PRODUCTOS_RESPALDO;
+    productos = [{ id:'1', categoria:'Alimentos', nombre:'Producto de ejemplo', precio:'100', imagen_url:'', descripcion:'', agotado:'no', stock:'disponible', destacado:'NO' }];
   }
 
   productos.sort((a, b) => {
@@ -109,6 +110,7 @@ async function cargarCatalogo() {
   if (loading) loading.style.display = 'none';
   renderizarCategorias();
   renderizarProductos();
+  actualizarBarraCarrito();
 }
 
 // ===== CATEGORÍAS =====
@@ -143,10 +145,7 @@ function inicializarBuscador() {
 // ===== PRODUCTOS =====
 function renderizarProductos() {
   let lista = productos;
-
-  if (categoriaActiva !== 'todas') {
-    lista = lista.filter(p => p.categoria === categoriaActiva);
-  }
+  if (categoriaActiva !== 'todas') lista = lista.filter(p => p.categoria === categoriaActiva);
   if (textoBusqueda) {
     lista = lista.filter(p =>
       (p.nombre || '').toLowerCase().includes(textoBusqueda) ||
@@ -175,7 +174,7 @@ function renderizarProductos() {
     else if (pocas) { estadoLabel = '¡Últimas unidades!'; estadoClass = 'pocas'; }
 
     return `
-      <div class="producto ${agotado ? 'agotado' : ''}" style="animation-delay:${Math.min(idx * 0.04, 0.4)}s" data-nombre="${p.nombre}">
+      <div class="producto ${agotado ? 'agotado' : ''}" style="animation-delay:${Math.min(idx*0.04,0.4)}s" data-id="${p.id}">
         ${destacado ? '<span class="badge-destacado">⭐ Destacado</span>' : ''}
         <div class="img-wrap">
           ${img
@@ -192,33 +191,31 @@ function renderizarProductos() {
     `;
   }).join('');
 
-  // Agregar click a cada tarjeta para abrir el modal
   cont.querySelectorAll('.producto').forEach(el => {
     el.addEventListener('click', () => {
-      const nombre = el.getAttribute('data-nombre');
-      const p = lista.find(x => x.nombre === nombre);
-      if (p) abrirModal(p);
+      const id = el.getAttribute('data-id');
+      const p = lista.find(x => String(x.id) === String(id));
+      if (p) abrirModalProducto(p);
     });
   });
 }
 
+// ===== MODAL PRODUCTO =====
+let productoActual = null;
+let qtySeleccionada = 1;
 
-// ===== MODAL DE DETALLE =====
-function abrirModal(p) {
+function abrirModalProducto(p) {
+  productoActual = p;
+  qtySeleccionada = 1;
+
   const modal = document.getElementById('producto-modal');
-  if (!modal) return;
-
   const img = document.getElementById('detalle-img');
   const nombre = document.getElementById('detalle-nombre');
   const precio = document.getElementById('detalle-precio');
   const desc = document.getElementById('detalle-desc');
   const estado = document.getElementById('detalle-estado');
-  const wa = document.getElementById('detalle-wa');
-
-  if (!img || !nombre || !precio || !desc || !estado || !wa) return;
 
   const imgUrl = p.imagen_url || p.imagen || '';
-
   if (imgUrl) {
     img.src = imgUrl;
     img.style.display = 'block';
@@ -247,39 +244,190 @@ function abrirModal(p) {
     estado.className = 'detalle-estado estado-pill disponible';
   }
 
-  const msg = encodeURIComponent(
-    `Hola, quiero información sobre: ${p.nombre} ($${p.precio})`
-  );
-
-  wa.href = `https://wa.me/${WHATSAPP_NUM}?text=${msg}`;
+  document.getElementById('qty-input').value = 1;
   modal.classList.remove('hidden');
 }
 
-// Eventos del modal: solo si existe en el HTML
-const modal = document.getElementById('producto-modal');
-const modalClose = document.getElementById('modal-close');
-
-if (modalClose && modal) {
-  modalClose.onclick = () => modal.classList.add('hidden');
+function cerrarModalProducto() {
+  document.getElementById('producto-modal').classList.add('hidden');
+  productoActual = null;
 }
 
-if (modal) {
-  modal.addEventListener('click', e => {
-    if (e.target === modal) {
-      modal.classList.add('hidden');
-    }
+document.getElementById('modal-close').onclick = cerrarModalProducto;
+document.getElementById('producto-modal').addEventListener('click', e => {
+  if (e.target.id === 'producto-modal') cerrarModalProducto();
+});
+
+// ===== CANTIDAD EN MODAL =====
+document.getElementById('qty-minus').onclick = () => {
+  const input = document.getElementById('qty-input');
+  let v = parseInt(input.value || '1', 10);
+  if (v > 1) v--;
+  input.value = v;
+  qtySeleccionada = v;
+};
+document.getElementById('qty-plus').onclick = () => {
+  const input = document.getElementById('qty-input');
+  let v = parseInt(input.value || '1', 10);
+  v++;
+  input.value = v;
+  qtySeleccionada = v;
+};
+document.getElementById('qty-input').addEventListener('input', e => {
+  let v = parseInt(e.target.value || '1', 10);
+  if (isNaN(v) || v < 1) v = 1;
+  qtySeleccionada = v;
+});
+
+// ===== AGREGAR AL CARRITO =====
+document.getElementById('btn-add-cart').onclick = () => {
+  if (!productoActual) return;
+  const qty = Math.max(1, parseInt(document.getElementById('qty-input').value || '1', 10));
+  agregarAlCarrito(productoActual, qty);
+  cerrarModalProducto();
+  abrirModalCarrito();
+};
+
+function agregarAlCarrito(p, qty) {
+  const idx = carrito.findIndex(x => String(x.id) === String(p.id));
+  if (idx >= 0) {
+    carrito[idx].cantidad += qty;
+  } else {
+    carrito.push({
+      id: p.id,
+      nombre: p.nombre,
+      precio: parseFloat(p.precio) || 0,
+      descripcion: p.descripcion || '',
+      cantidad: qty
+    });
+  }
+  guardarCarrito();
+  actualizarBarraCarrito();
+}
+
+function guardarCarrito() {
+  localStorage.setItem(CACHE_CART_KEY, JSON.stringify(carrito));
+}
+
+// ===== BARRA CARRITO =====
+function actualizarBarraCarrito() {
+  const bar = document.getElementById('cart-bar');
+  const count = document.getElementById('cart-count');
+  const total = document.getElementById('cart-total');
+
+  const totalItems = carrito.reduce((s, x) => s + x.cantidad, 0);
+  const totalPrecio = carrito.reduce((s, x) => s + (x.precio * x.cantidad), 0);
+
+  if (totalItems > 0) {
+    bar.classList.remove('hidden');
+    count.textContent = totalItems;
+    total.textContent = `$${totalPrecio}`;
+  } else {
+    bar.classList.add('hidden');
+  }
+}
+
+document.getElementById('btn-ver-carrito').onclick = abrirModalCarrito;
+
+// ===== MODAL CARRITO =====
+function abrirModalCarrito() {
+  renderizarCarrito();
+  document.getElementById('cart-modal').classList.remove('hidden');
+}
+function cerrarModalCarrito() {
+  document.getElementById('cart-modal').classList.add('hidden');
+}
+document.getElementById('cart-close').onclick = cerrarModalCarrito;
+document.getElementById('cart-modal').addEventListener('click', e => {
+  if (e.target.id === 'cart-modal') cerrarModalCarrito();
+});
+
+function renderizarCarrito() {
+  const cont = document.getElementById('cart-items');
+  const totalEl = document.getElementById('cart-modal-total');
+
+  if (carrito.length === 0) {
+    cont.innerHTML = '<p style="text-align:center;color:var(--text-muted)">Tu pedido está vacío.</p>';
+    totalEl.textContent = '$0';
+    return;
+  }
+
+  let total = 0;
+  cont.innerHTML = carrito.map((item, i) => {
+    const sub = item.precio * item.cantidad;
+    total += sub;
+    return `
+      <div class="cart-item">
+        <div class="cart-item-info">
+          <strong>${item.nombre}</strong>
+          <small>$${item.precio} × ${item.cantidad} = $${sub}</small>
+        </div>
+        <div class="cart-item-qty">
+          <button onclick="cambiarCantidad(${i}, -1)">−</button>
+          <span>${item.cantidad}</span>
+          <button onclick="cambiarCantidad(${i}, 1)">+</button>
+          <button onclick="eliminarItem(${i})" title="Eliminar">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  totalEl.textContent = `$${total}`;
+}
+
+window.cambiarCantidad = (i, delta) => {
+  if (!carrito[i]) return;
+  carrito[i].cantidad = Math.max(1, carrito[i].cantidad + delta);
+  guardarCarrito();
+  renderizarCarrito();
+  actualizarBarraCarrito();
+};
+
+window.eliminarItem = (i) => {
+  carrito.splice(i, 1);
+  guardarCarrito();
+  renderizarCarrito();
+  actualizarBarraCarrito();
+};
+
+// ===== TEXTO DEL PEDIDO =====
+function construirMensajePedido() {
+  if (carrito.length === 0) return '';
+  let msg = 'Hola La Cuevita, quiero hacer este pedido:\n\n';
+  let total = 0;
+  carrito.forEach((item, idx) => {
+    const sub = item.precio * item.cantidad;
+    total += sub;
+    msg += `${idx + 1}. ${item.nombre} x ${item.cantidad} — $${sub}\n`;
   });
+  msg += `\nTotal: $${total}`;
+  return msg;
 }
 
-// ===== BARRA SUPERIOR =====
-const btnTop = document.getElementById('btn-top');
+// ===== ENVIAR WHATSAPP =====
+document.getElementById('btn-enviar-wa').onclick = () => {
+  if (carrito.length === 0) return alert('Tu pedido está vacío.');
+  const msg = encodeURIComponent(construirMensajePedido());
+  window.open(`https://wa.me/${WHATSAPP_NUM}?text=${msg}`, '_blank');
+};
 
-if (btnTop) {
-  btnTop.onclick = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-}
+// ===== ENVIAR SMS =====
+document.getElementById('btn-enviar-sms').onclick = () => {
+  if (carrito.length === 0) return alert('Tu pedido está vacío.');
+  const msg = encodeURIComponent(construirMensajePedido());
+  window.location.href = `sms:${SMS_NUM}?body=${msg}`;
+};
+
+// ===== VACIAR =====
+document.getElementById('btn-vaciar').onclick = () => {
+  if (!confirm('¿Vaciar todo el pedido?')) return;
+  carrito = [];
+  guardarCarrito();
+  renderizarCarrito();
+  actualizarBarraCarrito();
+};
 
 // ===== INIT =====
 cargarCatalogo();
 inicializarBuscador();
+actualizarBarraCarrito();
