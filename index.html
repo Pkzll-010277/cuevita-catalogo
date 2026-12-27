@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>La Cuevita — Catálogo</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="stylesheet" href="css/styles.css">
-  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
 <body>
   <header class="top-bar">
@@ -22,17 +22,21 @@
   </header>
 
   <main>
-    <section class="hero">
+    <section class="hero" id="hero-section" style="display:none">
       <img id="hero-img" src="" alt="Promoción" loading="lazy">
       <h1 id="hero-texto"></h1>
     </section>
+
+    <div class="buscador-wrap">
+      <input id="buscador" type="search" placeholder="Buscar producto..." autocomplete="off">
+    </div>
 
     <nav id="categorias-nav"></nav>
 
     <section id="catalogo"></section>
   </main>
 
-  <!-- Modal tutorial -->
+  <!-- Modal tutorial (oculto hasta que exista) -->
   <div id="tutorial-modal" class="modal hidden">
     <div class="modal-content">
       <button id="tutorial-skip" class="skip-btn">Saltar</button>
@@ -43,22 +47,11 @@
     </div>
   </div>
 
-  <script src="js/app.js"></script>
-  <script src="js/geo.js"></script>
-  <script src="js/tutorial.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/cuevita-catalogo/sw.js');
+      navigator.serviceWorker.register('./sw.js');
     }
-
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
-    OneSignalDeferred.push(async function(OneSignal) {
-      await OneSignal.init({
-        appId: "TU_ONESIGNAL_APP_ID",
-        serviceWorkerPath: "/cuevita-catalogo/push/onesignal/OneSignalSDKWorker.js",
-        serviceWorkerParam: { scope: "/cuevita-catalogo/push/onesignal/" }
-      });
-    });
   </script>
+  <script src="js/app.js"></script>
 </body>
 </html>
