@@ -28,3 +28,16 @@ id,categoria,nombre,precio,imagen_url,descripcion,agotado,stock,destacado
 29,Pastas y fideos,Sopas instantáneas,190,https://i.postimg.cc/FzNTpQqK/sopas_instantaneas_precio_160.png,Paquete,no,disponible,SI
 30,Alimentos y conservas,sazon tropical,100,https://i.postimg.cc/3wxmjSGd/sazon-tropical-precio-60.png,sazón,no,disponible,NO
 31,Alimentos y conservas,cerveza presidente,700,https://i.postimg.cc/sXBWqMwz/cerveza-predidente-precio-220.png,bebida,no,disponible,NO
+32,Ropa y calzado,Mono azul,0,https://i.postimg.cc/cLqk1wHC/modelomonoazul.png,,no,disponible,NO
+33,Ropa y calzado,Mono negro,0,https://i.postimg.cc/T38N2gww/modelomononegro.png,,no,disponible,NO
+34,Ropa y calzado,Tenis Warior,0,https://i.postimg.cc/Mpk3ZVTB/modelosteniswarior.png,,no,disponible,NO
+35,Ropa y calzado,Vestido amarillo,0,https://i.postimg.cc/NjhCGmM9/modelovestidoa-arillo.png,,no,disponible,NO
+36,Ropa y calzado,Tenis Warior (modelo 2),0,https://i.postimg.cc/rwSnDs0x/modseloteniswarior.png,,no,disponible,NO
+37,Ropa y calzado,Capucha morada,0,https://i.postimg.cc/P5m3CJpM/muchachacapuchamorada.png,,no,disponible,NO
+38,Ropa y calzado,Pescador,0,https://i.postimg.cc/wBgWLzL5/muchachapescador.png,,no,disponible,NO
+39,Ropa y calzado,Plaza tenis Warior,0,https://i.postimg.cc/fbDHmsYM/muchachaplazateniswarior.png,,no,disponible,NO
+40,Ropa y calzado,Short 4 puertas,0,https://i.postimg.cc/Dz6xcNc7/muchachashort4puertas.png,,no,disponible,NO
+41,Ropa y calzado,4 puertas,0,https://i.postimg.cc/9fbLBkBm/muchacho4puertas.png,,no,disponible,NO
+42,Ropa y calzado,Plaza tenis Warior (modelo 2),0,https://i.postimg.cc/fbC8vPvJ/muchachoplazateniswarior.png,,no,disponible,NO
+43,Ropa y calzado,Pitusa marca Acelan talla 34,0,https://i.postimg.cc/g0sgK7Kv/pitusa-marca-acelan-talla-34-precio.jpg,,no,disponible,NO
+44,Ropa y calzado,Tenis Warior (modelo 3),0,https://i.postimg.cc/bJv3VR6k/tenis-warior.png,,no,disponible,NO
