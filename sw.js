@@ -1,12 +1,9 @@
-const CACHE_NAME = 'cuevita-catalogo-v6';
-
+const CACHE_NAME = 'cuevita-catalogo-v5';
 const ASSETS = [
   './',
   './index.html',
   './css/styles.css',
   './js/app.js',
-  './js/tutorial.js',
-  './js/geo.js',
   './manifest.json',
   './data/catalogo.csv',
   './icons/icon-192.png',
@@ -15,11 +12,20 @@ const ASSETS = [
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache =>
-      Promise.all(ASSETS.map(url =>
-        cache.add(url).catch(() => null)
-      ))
-    )
+    caches.open(CACHE_NAME).then(async cache => {
+      for (const url of ASSETS) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (res.ok) {
+            await cache.put(url, res);
+          } else {
+            console.warn('[SW] No se pudo cachear (HTTP ' + res.status + '):', url);
+          }
+        } catch (err) {
+          console.warn('[SW] Error de red al cachear:', url, err);
+        }
+      }
+    })
   );
   self.skipWaiting();
 });
@@ -35,7 +41,10 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
+
+  // No interceptar OneSignal ni APIs externas
   if (url.origin !== location.origin) return;
+  if (url.pathname.includes('OneSignalSDK')) return;
 
   if (url.pathname.endsWith('catalogo.csv')) {
     event.respondWith(
