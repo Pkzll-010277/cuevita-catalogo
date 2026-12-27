@@ -1,103 +1,60 @@
-
 const CACHE_NAME = 'cuevita-catalogo-v3';
-const CACHE_PREFIX = 'cuevita-catalogo-';
-
 const ASSETS = [
-  './',
-  './index.html',
-  './css/style.css',
-  './js/app.js',
-  './js/geo.js',
-  './js/tutorial.js',
-  './manifest.json',
-  './data/catalogo.csv'
+  './', './index.html', './css/styles.css', './js/app.js',
+  './manifest.json', './data/catalogo.csv',
+  './icons/icon-192.png', './icons/icon-512.png'
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache =>
-      Promise.all(
-        ASSETS.map(url =>
-          cache.add(url).catch(error => {
-            console.warn('No se pudo guardar:', url, error);
-          })
-        )
-      )
+      Promise.all(ASSETS.map(url => cache.add(url).catch(() => null)))
     )
   );
-
   self.skipWaiting();
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(key =>
-            key.startsWith(CACHE_PREFIX) &&
-            key !== CACHE_NAME
-          )
-          .map(key => caches.delete(key))
-      )
-    ).then(() => self.clients.claim())
+      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+    )
   );
+  self.clients.claim();
 });
 
 self.addEventListener('fetch', event => {
-  const request = event.request;
+  const url = new URL(event.request.url);
+  if (url.origin !== location.origin) return;
 
-  if (request.method !== 'GET') return;
-
-  const url = new URL(request.url);
-
-  if (url.origin !== self.location.origin) return;
-
-  // Catálogo: entrega la copia disponible y actualiza en segundo plano.
-  if (url.pathname.endsWith('/data/catalogo.csv')) {
+  if (url.pathname.endsWith('catalogo.csv')) {
     event.respondWith(
-      caches.open(CACHE_NAME).then(async cache => {
-        const cached = await cache.match(request);
-
-        const network = fetch(request).then(response => {
-          if (response.ok) {
-            cache.put(request, response.clone());
-          }
-          return response;
-        });
-
-        if (cached) {
-          event.waitUntil(network.catch(() => {}));
-          return cached;
-        }
-
-        return network;
-      })
+      caches.open(CACHE_NAME).then(cache =>
+        cache.match(event.request).then(cached => {
+          const fetchPromise = fetch(event.request).then(res => {
+            if (res.ok) cache.put(event.request, res.clone());
+            return res;
+          }).catch(() => cached);
+          return cached || fetchPromise;
+        })
+      )
     );
     return;
   }
 
-  // Archivos de la aplicación: caché primero.
   event.respondWith(
-    caches.open(CACHE_NAME).then(async cache => {
-      const cached = await cache.match(request);
-      if (cached) return cached;
-
-      try {
-        const response = await fetch(request);
-
-        if (response.ok) {
-          cache.put(request, response.clone()).catch(() => {});
+    caches.match(event.request).then(cached => {
+      return cached || fetch(event.request).then(res => {
+        if (res.ok && event.request.method === 'GET') {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
         }
-
-        return response;
-      } catch (error) {
-        if (request.mode === 'navigate') {
-          return await cache.match('./index.html');
+        return res;
+      }).catch(() => {
+        if (event.request.mode === 'navigate') {
+          return caches.match('./index.html');
         }
-
-        return Response.error();
-      }
+      });
     })
   );
 });
