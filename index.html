@@ -4,6 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>La Cuevita — Tienda</title>
+  <meta name="description" content="Catálogo y pedidos en San Miguel, La Habana.">
+
+  <!-- Open Graph para WhatsApp y redes -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="La Cuevita">
+  <meta property="og:title" content="La Cuevita — Tienda">
+  <meta property="og:description" content="Catálogo y pedidos en San Miguel, La Habana.">
+  <meta property="og:url" content="https://pkzll-010277.github.io/cuevita-catalogo/">
+  <meta property="og:image" content="https://pkzll-010277.github.io/cuevita-catalogo/icons/icon-512.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="stylesheet" href="css/styles.css">
@@ -306,6 +318,6 @@
   </script>
 </body>
 </html>
-```[cite: 3]
+```[cite: 3, 4]
 
-Con eso ya tienes los dos archivos completos para subir a GitHub (`index.html` y `sw.js`)[cite: 3, 4]. Si te llega a dar algún error de *scope* al registrar el worker de OneSignal desde `./`, dime y lo ajustamos.
+Recuerda que `icons/icon-512.png` debe ser un PNG real publicado en GitHub Pages (no un SVG renombrado); si más adelante subes una portada panorámica `1200x630`, solo cambia la URL de `og:image` y actualiza `og:image:width` / `og:image:height`[cite: 4].
