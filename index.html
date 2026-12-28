@@ -131,6 +131,7 @@
       </div>
       <h2 id="detalle-nombre"></h2>
       <p id="detalle-precio" class="detalle-precio"></p>
+      <p id="detalle-total" class="detalle-total">Total: $0 CUP</p>
       <p id="detalle-desc" class="detalle-desc"></p>
       <p id="detalle-estado" class="detalle-estado"></p>
 
@@ -157,11 +158,61 @@
       </div>
 
       <div class="cart-actions">
-        <button id="btn-enviar-wa" class="detalle-cta">Enviar por WhatsApp 💬</button>
+        <button id="btn-enviar-wa" class="detalle-cta">Completar pedido por WhatsApp 💬</button>
         <button id="btn-enviar-sms" class="detalle-cta secondary">Enviar por SMS ✉️</button>
         <button id="btn-vaciar" class="detalle-cta danger">Vaciar pedido 🗑️</button>
       </div>
       <p class="cart-hint">Tus productos quedan guardados en este móvil aunque no tengas internet.</p>
+    </div>
+  </div>
+
+  <!-- Confirmación del pedido antes de abrir WhatsApp -->
+  <div id="checkout-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+    <div class="modal-content checkout-content">
+      <button class="modal-close" id="checkout-close" aria-label="Cerrar">✕</button>
+      <h2 id="checkout-title">Finalizar pedido</h2>
+      <section class="checkout-section">
+        <h3>1. Resumen del pedido</h3>
+        <div id="checkout-items" class="checkout-items"></div>
+        <p class="checkout-row"><span>Subtotal</span><strong id="checkout-subtotal">$0 CUP</strong></p>
+        <p class="checkout-row"><span>Envío</span><strong id="checkout-shipping">—</strong></p>
+        <p class="checkout-row checkout-grand-total"><span>Total</span><strong id="checkout-total">—</strong></p>
+      </section>
+      <section class="checkout-section">
+        <h3>2. Datos de contacto y entrega</h3>
+        <label>Nombre completo<input id="checkout-name" autocomplete="name" required></label>
+        <label>Teléfono<input id="checkout-phone" type="tel" autocomplete="tel" required></label>
+        <label>Municipio
+          <select id="checkout-municipality" required>
+            <option value="">Selecciona el municipio</option>
+            <option value="Habana Vieja">Habana Vieja</option>
+            <option value="Otro municipio">Otro municipio</option>
+          </select>
+        </label>
+        <label>Dirección de entrega<textarea id="checkout-address" rows="2" autocomplete="street-address" required></textarea></label>
+      </section>
+      <section class="checkout-section">
+        <h3>3. Forma de pago</h3>
+        <div class="payment-options">
+          <label><input type="radio" name="checkout-payment" value="Efectivo" checked> Efectivo</label>
+          <label><input type="radio" name="checkout-payment" value="Transferencia"> Transferencia</label>
+        </div>
+        <label id="cash-bill-wrap">¿Con qué billete pagarás?
+          <select id="checkout-bill">
+            <option value="">Selecciona una denominación</option>
+            <option value="1000">1000 CUP</option><option value="500">500 CUP</option>
+            <option value="200">200 CUP</option><option value="100">100 CUP</option>
+            <option value="50">50 CUP</option><option value="20">20 CUP</option>
+            <option value="10">10 CUP</option><option value="5">5 CUP</option>
+          </select>
+        </label>
+      </section>
+      <section class="checkout-section shipping-policy">
+        <h3>4. Política de envíos</h3>
+        <p>Entregas de 9:00 a. m. a 8:00 p. m. En Habana Vieja el envío es gratis para pedidos de $1000 CUP o más; por debajo de ese importe cuesta $50 CUP. Para otros municipios, el costo se coordina según la agencia externa.</p>
+      </section>
+      <p id="checkout-error" class="checkout-error" role="alert" hidden></p>
+      <button id="checkout-confirm" class="detalle-cta">Confirmar y abrir WhatsApp</button>
     </div>
   </div>
 
@@ -207,7 +258,9 @@
 
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js');
+      navigator.serviceWorker.register('./sw.js').catch(err => {
+        console.warn('No se pudo registrar el service worker:', err);
+      });
     }
   </script>
   <script src="js/app.js"></script>
