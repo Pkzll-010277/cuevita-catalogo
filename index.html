@@ -78,7 +78,7 @@
     }
   </style>
 </head>
-<body>  <a class="skip-link" href="#catalogo">Saltar al catálogo</a>
+<body>\n  <a class="skip-link" href="#catalogo">Saltar al catálogo</a>
   <header class="top-bar">
     <div class="brand">
       <img src="icons/punto-de-venta-192.png" alt="Logo de La Cuevita" class="brand-logo" onerror="this.style.display='none'">
@@ -280,9 +280,30 @@
   </nav>
 
   <script>
+    // Actualización automática: usa la copia local primero y recarga solo
+    // cuando una nueva versión del Service Worker toma el control.
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(err => {
-        console.warn('No se pudo registrar el service worker:', err);
+      let yaRecargoPorActualizacion = false;
+      let yaTeniaControl = !!navigator.serviceWorker.controller;
+
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!yaTeniaControl) {
+          yaTeniaControl = true; // Primera instalación: no provocar una recarga extra.
+          return;
+        }
+        if (yaRecargoPorActualizacion) return;
+        yaRecargoPorActualizacion = true;
+        window.location.reload();
+      });
+
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then((registration) => registration.update())
+        .catch((err) => console.warn('No se pudo comprobar la actualización:', err));
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          navigator.serviceWorker.getRegistration('./').then((registration) => registration?.update()).catch(() => {});
+        }
       });
     }
   </script>
