@@ -32,7 +32,7 @@
       position:fixed;inset:0;background:rgba(16,24,40,.58);z-index:998
     }
     .cuevita-drawer{
-      position:fixed;top:0;right:0;height:100dvh;width:min(320px,86vw);background:#14110f;color:#fff;
+      position:fixed;top:0;right:0;height:100dvh;width:min(320px,86vw);background:var(--surface);color:var(--text);
       z-index:999;padding:18px;display:flex;flex-direction:column;gap:16px;
       box-shadow:-8px 0 28px rgba(0,0,0,.35);transform:translateX(100%);transition:transform .22s ease
     }
@@ -41,15 +41,15 @@
       display:flex;justify-content:space-between;align-items:center;
       padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.12)
     }
-    .cuevita-drawer-head small{display:block;color:#cbd5e1;font-size:12px}
+    .cuevita-drawer-head small{display:block;color:var(--text-muted);font-size:12px}
     .cuevita-close-btn{
       width:36px;height:36px;border:0;border-radius:9px;background:rgba(255,255,255,.12);
       color:#fff;font-size:16px;cursor:pointer
     }
     .cuevita-drawer-links{display:flex;flex-direction:column;gap:6px}
     .cuevita-link{
-      color:#f8fafc;text-decoration:none;padding:11px 12px;border-radius:10px;
-      background:rgba(255,255,255,.05);font-weight:600;border:0;text-align:left;cursor:pointer;font-size:15px
+      color:var(--text);text-decoration:none;padding:11px 12px;border-radius:10px;
+      background:var(--surface-raised);font-weight:600;border:0;text-align:left;cursor:pointer;font-size:15px
     }
     .cuevita-link:hover{background:rgba(192,57,43,.85)}
     .cuevita-drawer-actions{
@@ -58,10 +58,10 @@
     }
     .cuevita-action-btn{
       border:0;border-radius:10px;padding:11px 14px;font:700 14px system-ui;
-      cursor:pointer;background:#c0392b;color:#fff
+      cursor:pointer;background:var(--accent);color:#fff
     }
-    .cuevita-action-btn.secondary{background:#e9edf4;color:#1b1b1b}
-    .cuevita-drawer-status{margin:0;font-size:12px;color:#cbd5e1;min-height:16px}
+    .cuevita-action-btn.secondary{background:var(--accent-soft);color:var(--text)}
+    .cuevita-drawer-status{margin:0;font-size:12px;color:var(--text-muted);min-height:16px}
     .cuevita-qr-box{
       display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center
     }
@@ -74,7 +74,7 @@
     }
   </style>
 </head>
-<body>
+<body>\n  <a class="skip-link" href="#catalogo">Saltar al catálogo</a>
   <header class="top-bar">
     <div class="brand">
       <img src="icons/icon-192.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
@@ -102,9 +102,25 @@
   </header>
 
   <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <span class="hero-kicker"><span class="hero-kicker-dot"></span> TU TIENDA CERCANA · SAN MIGUEL</span>
+        <h1 id="hero-title">Lo que necesitas,<br><em>más cerca de ti.</em></h1>
+        <p>Explora el catálogo, elige tus productos y prepara tu pedido en unos pocos pasos.</p>
+        <a class="hero-cta" href="#catalogo">Explorar productos <span aria-hidden="true">↘</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-orbit hero-orbit-one"></div><div class="hero-orbit hero-orbit-two"></div>
+        <div class="hero-bag"><span class="bag-handle"></span><span class="bag-mark">LC</span><span class="bag-leaf">✳</span></div>
+        <span class="hero-spark hero-spark-one">✦</span><span class="hero-spark hero-spark-two">✳</span>
+        <span class="hero-sticker">CERCA<br>DE TI</span>
+      </div>
+      <div class="hero-foot"><span><b>01</b> Elige tus productos</span><span><b>02</b> Prepara tu pedido</span><span><b>03</b> Coordina la entrega</span></div>
+    </section>
+    <div class="catalog-intro"><div><span class="section-kicker">NUESTRO CATÁLOGO</span><h2>Descubre La Cuevita</h2><p>Encuentra lo que buscas de forma rápida y sencilla.</p></div><span class="catalog-note"><span class="catalog-note-dot"></span> Compra a tu ritmo</span></div>
     <div class="search-bar">
       <span class="search-icon">🔍</span>
-      <input id="buscador" type="search" placeholder="Buscar producto..." autocomplete="off">
+      <input id="buscador" type="search" placeholder="¿Qué estás buscando hoy?" autocomplete="off" aria-label="Buscar productos">
     </div>
 
     <nav id="categorias-nav" aria-label="Categorías"></nav>
