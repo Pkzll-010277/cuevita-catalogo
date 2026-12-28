@@ -66,7 +66,8 @@
       display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center
     }
     .cuevita-qr-wrap{
-      background:#fff;padding:12px;border-radius:12px;display:inline-flex
+      background:#fff;padding:12px;border-radius:12px;display:inline-flex;min-width:244px;min-height:244px;
+      align-items:center;justify-content:center
     }
     .cuevita-qr-url{
       font-size:12px;color:#888;word-break:break-all;margin:0
@@ -171,6 +172,7 @@
       <h2>Comparte La Cuevita</h2>
       <div class="cuevita-qr-wrap">
         <canvas id="cuevitaQrCanvas"></canvas>
+        <img id="cuevitaQrImg" alt="QR de La Cuevita" width="220" height="220" style="display:none;border-radius:8px;">
       </div>
       <p class="cuevita-qr-url">https://pkzll-010277.github.io/cuevita-catalogo/</p>
       <button type="button" id="btn-download-qr" class="detalle-cta">Descargar QR ⬇️</button>
@@ -240,11 +242,13 @@
       const qrModal = document.getElementById('qr-modal');
       const qrClose = document.getElementById('qr-close');
       const qrCanvas = document.getElementById('cuevitaQrCanvas');
+      const qrImg = document.getElementById('cuevitaQrImg');
       const qrDownloadBtn = document.getElementById('btn-download-qr');
       const notifyBtn = document.getElementById('cuevitaNotifyBtn');
       const installBtn = document.getElementById('cuevitaInstallBtn');
       const statusEl = document.getElementById('cuevitaDrawerStatus');
       const storeUrl = 'https://pkzll-010277.github.io/cuevita-catalogo/';
+      const fallbackQrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=' + encodeURIComponent(storeUrl);
       let deferredPrompt = null;
       let qrGenerated = false;
 
@@ -268,10 +272,28 @@
         }, 220);
       }
 
+      function showFallbackQr() {
+        if (!qrImg) return;
+        if (qrCanvas) qrCanvas.style.display = 'none';
+        qrImg.src = fallbackQrUrl;
+        qrImg.style.display = 'block';
+        qrGenerated = true;
+      }
+
       function renderQr() {
-        if (!qrCanvas || !window.QRCode) return;
+        if (!qrCanvas) return;
+        if (!window.QRCode) {
+          showFallbackQr();
+          return;
+        }
         window.QRCode.toCanvas(qrCanvas, storeUrl, { width: 220, margin: 1 }, (err) => {
-          if (!err) qrGenerated = true;
+          if (err) {
+            showFallbackQr();
+          } else {
+            qrCanvas.style.display = 'block';
+            if (qrImg) qrImg.style.display = 'none';
+            qrGenerated = true;
+          }
         });
       }
 
@@ -280,9 +302,6 @@
         qrModal?.classList.remove('hidden');
         if (!qrGenerated) {
           renderQr();
-          if (!qrGenerated) {
-            setTimeout(renderQr, 300);
-          }
         }
       }
 
@@ -326,11 +345,16 @@
       });
 
       qrDownloadBtn?.addEventListener('click', () => {
-        if (!qrCanvas) return;
-        const a = document.createElement('a');
-        a.href = qrCanvas.toDataURL('image/png');
-        a.download = 'qr-la-cuevita.png';
-        a.click();
+        if (qrCanvas && qrCanvas.style.display !== 'none' && qrGenerated) {
+          const a = document.createElement('a');
+          a.href = qrCanvas.toDataURL('image/png');
+          a.download = 'qr-la-cuevita.png';
+          a.click();
+          return;
+        }
+        if (qrImg && qrImg.src) {
+          window.open(qrImg.src, '_blank', 'noopener');
+        }
       });
 
       window.addEventListener('beforeinstallprompt', (e) => {
