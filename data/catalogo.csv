@@ -1,33 +1,4 @@
 id,categoria,nombre,precio,imagen_url,descripcion,agotado,stock,destacado
-2,Alimentos y conservas,Pasta de tomate,1250,https://i.postimg.cc/gjjYPTNv/pasta_tomate_precio_350.png,Paquete,no,disponible,NO
-3,Alimentos y conservas,Pimiento fresco,950,https://i.postimg.cc/4yyJTSBj/pimiento_presio_750.png,Unidad,no,disponible,NO
-4,Alimentos y conservas,Café Dualis 250g,1450,https://i.postimg.cc/WbZBX2hN/cafe_dualis_250_g_precio_1450.png,Paquete 250g,no,disponible,SI
-5,Alimentos y conservas,Café Dufiltro 250g,1450,https://i.postimg.cc/hG26fv31/cafe_Dufiltro_250_g_precio_1450.png,Paquete 250g,no,disponible,NO
-6,Alimentos y conservas,Pan rallado Enepa,900,https://i.postimg.cc/nhY6f04N/cafe_enepa_precio_450.png,Paquete,no,pocas,NO
-7,Alimentos y conservas,Cartón de huevo 30u,3000,https://i.postimg.cc/sDWkwVvv/carton_de_huevo_30_u_precio_3000.png,Cartón,no,disponible,SI
-8,Alimentos y conservas,Leche condensada,520,https://i.postimg.cc/tT2XwjtT/leche_condensada.png,Lata 397g,no,disponible,NO
-9,Alimentos y conservas,Harina blanca 1Kg,600,https://i.postimg.cc/3xc2NHFB/harina_blanca1_kg.png,Paquete 1Kg,no,disponible,SI
-10,Snacks y golosinas,Chicoticos Pelly 90g,400,https://i.postimg.cc/1zv2fXjZ/chicoticos_pelly_90_g_precio_400.png,Paquete 90g,no,agotado,NO
-11,Snacks y golosinas,Papitas Campesinas,690,https://i.postimg.cc/cLgrDtf9/papitas_campesinas_precio_690.png,Paquete,no,disponible,NO
-12,Snacks y golosinas,Pelly Jamón,580,https://i.postimg.cc/pdQV7frX/pelly_jamon_precio_580.png,Paquete,no,disponible,NO
-13,Salsas,Mayonesa Mediana,850,https://i.postimg.cc/KzJZw2rR/mayonesa_precio_850.png,Frasco mediano,no,disponible,SI
-14,Salsas,Mayonesa Grande,1100,https://i.postimg.cc/Px2t9jzz/mayonesa_precio1100.png,Frasco grande,no,disponible,NO
-16,Higiene personal,Jabón Marwa,180,https://i.postimg.cc/3RK8tRpR/jabon_marwa_precio_150.png,Pastilla,no,disponible,SI
-17,Higiene personal,Papel Sanitario,530,https://i.postimg.cc/bwW289qD/papel_sanitario_precio_490i.png,Paquete,no,disponible,SI
-18,Higiene personal,Toallas Sanitarias,450,https://i.postimg.cc/KjjZyH0b/toallas_sanitarias_precio_450.png,Paquete,no,disponible,NO
-19,Higiene personal,Toallas Húmedas,700,https://i.postimg.cc/W4ZSP3cw/toallas_humedas_precio_690.png,Paquete,no,disponible,NO
-20,Aseo del hogar,Jabón de Lavar,250,https://i.postimg.cc/V6YfK6Mz/jabon_de_lavar_precio_250.png,Pastilla,no,disponible,SI
-21,Perfumes y desodorantes,Perfume Candy,3100,https://i.postimg.cc/vTgJRyhp/perfume_candy_precio_3100.png,Frasco 50ml,no,disponible,NO
-22,Perfumes y desodorantes,Perfume genérico,3100,https://i.postimg.cc/ZKrT0PPG/perfume_precio_3100.png,Frasco 50ml,no,disponible,NO
-23,Perfumes y desodorantes,Perfume Q,3100,https://i.postimg.cc/CL03P3Dn/perfume_q_precio_3100.png,Frasco 50ml,no,disponible,NO
-24,Perfumes y desodorantes,Desodorante Obao,1100,https://i.postimg.cc/PxtXSxD2/desodorante_obao_precio_1100.png,Spray/Roll-on,no,disponible,NO
-25,Perfumes y desodorantes,Desodorante Rush Blanco,1000,https://i.postimg.cc/FR9rTRS8/desodorante_rush_blanco_precio_1000.png,Roll-on,no,disponible,NO
-26,Perfumes y desodorantes,Desodorante Rush,1000,https://i.postimg.cc/sXVjTXSF/desodorante_rush_precio_1000.png,Spray,no,disponible,NO
-27,Alimentos y conservas,Arroz,700,https://i.postimg.cc/ZRR352mX/arroz.jpg,Paquete 1 kg,no,disponible,SI
-28,Pastas y fideos,Macarrones,350,https://i.postimg.cc/Hsmz1H69/macarrones_precio_350.png,Paquete,no,disponible,SI
-29,Pastas y fideos,Sopas instantáneas,190,https://i.postimg.cc/FzNTpQqK/sopas_instantaneas_precio_160.png,Paquete,no,disponible,SI
-30,Alimentos y conservas,Sazon tropical,100,https://i.postimg.cc/3wxmjSGd/sazon-tropical-precio-60.png,Sazón,no,disponible,NO
-31,Alimentos y conservas,Cerveza presidente,700,https://i.postimg.cc/sXBWqMwz/cerveza-predidente-precio-220.png,Bebida,no,disponible,NO
 32,Ropa y calzado,Mono azul,0,https://i.postimg.cc/cLqk1wHC/modelomonoazul.png,,no,disponible,NO
 33,Ropa y calzado,Mono negro,0,https://i.postimg.cc/T38N2gww/modelomononegro.png,,no,disponible,NO
 34,Ropa y calzado,Tenis Warior,0,https://i.postimg.cc/Mpk3ZVTB/modelosteniswarior.png,,no,disponible,NO
@@ -41,5 +12,7 @@ id,categoria,nombre,precio,imagen_url,descripcion,agotado,stock,destacado
 42,Ropa y calzado,Plaza tenis Warior 2,0,https://i.postimg.cc/fbC8vPvJ/muchachoplazateniswarior.png,,no,disponible,NO
 43,Ropa y calzado,Pitusa marca Acelan talla 34,0,https://i.postimg.cc/g0sgK7Kv/pitusa-marca-acelan-talla-34-precio.jpg,,no,disponible,NO
 44,Ropa y calzado,Tenis Warior 3,0,https://i.postimg.cc/bJv3VR6k/tenis-warior.png,,no,disponible,NO
-45,juguetes,Robot volador,6500,https://i.postimg.cc/52C66X3G/1798239497362.jpg,robot volador con sensor,no,pocas,NO
-46,juguetes,carro stich,6000,https://i.postimg.cc/wjm771VZ/1798240790848.jpg,"carro con musica,varios tonos ,sensor de desplazamiento",no,pocas,NO
+45,Ropa y calzado,conjunto mujer,6500,https://i.postimg.cc/htbckKjY/1798404803344.jpg,,no,disponible,NO
+46,Ropa y calzado,conjunto de mujer,4800,https://i.postimg.cc/TYbRcVvS/1798404973327.jpg,bleiser y pantalón,no,disponible,NO
+47,juguetes,Robot volador,6000,https://i.postimg.cc/52C66X3G/1798239497362.jpg,,no,disponible,NO
+48,juguetes,carro Stich,6000,https://i.postimg.cc/wjm771VZ/1798240790848.jpg,,no,disponible,NO
