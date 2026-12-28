@@ -4,21 +4,78 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>La Cuevita — Tienda</title>
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="./icons/icon-192.png" type="image/png">
-  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="css/styles.css">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <style>
+    .header-actions{display:flex;align-items:center;gap:8px}
+    .cuevita-burger-btn{
+      width:42px;height:42px;border:1px solid rgba(255,255,255,.22);border-radius:10px;
+      background:rgba(255,255,255,.1);color:#fff;display:inline-flex;flex-direction:column;
+      justify-content:center;align-items:center;gap:5px;cursor:pointer
+    }
+    .cuevita-burger-btn span{width:20px;height:2px;background:#fff;border-radius:2px;display:block}
+    .cuevita-backdrop{
+      position:fixed;inset:0;background:rgba(16,24,40,.58);z-index:998
+    }
+    .cuevita-drawer{
+      position:fixed;top:0;right:0;height:100dvh;width:min(320px,86vw);background:#14110f;color:#fff;
+      z-index:999;padding:18px;display:flex;flex-direction:column;gap:16px;
+      box-shadow:-8px 0 28px rgba(0,0,0,.35);transform:translateX(100%);transition:transform .22s ease
+    }
+    .cuevita-drawer.open{transform:translateX(0)}
+    .cuevita-drawer-head{
+      display:flex;justify-content:space-between;align-items:center;
+      padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.12)
+    }
+    .cuevita-drawer-head small{display:block;color:#cbd5e1;font-size:12px}
+    .cuevita-close-btn{
+      width:36px;height:36px;border:0;border-radius:9px;background:rgba(255,255,255,.12);
+      color:#fff;font-size:16px;cursor:pointer
+    }
+    .cuevita-drawer-links{display:flex;flex-direction:column;gap:6px}
+    .cuevita-link{
+      color:#f8fafc;text-decoration:none;padding:11px 12px;border-radius:10px;
+      background:rgba(255,255,255,.05);font-weight:600;border:0;text-align:left;cursor:pointer;font-size:15px
+    }
+    .cuevita-link:hover{background:rgba(192,57,43,.85)}
+    .cuevita-drawer-actions{
+      margin-top:auto;display:flex;flex-direction:column;gap:8px;
+      padding-top:12px;border-top:1px solid rgba(255,255,255,.12)
+    }
+    .cuevita-action-btn{
+      border:0;border-radius:10px;padding:11px 14px;font:700 14px system-ui;
+      cursor:pointer;background:#c0392b;color:#fff
+    }
+    .cuevita-action-btn.secondary{background:#e9edf4;color:#1b1b1b}
+    .cuevita-drawer-status{margin:0;font-size:12px;color:#cbd5e1;min-height:16px}
+  </style>
 </head>
 <body>
   <header class="top-bar">
     <div class="brand">
-      <img src="./icons/icon-192.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
+      <img src="icons/icon-192.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
       <span class="brand-name">La Cuevita</span>
     </div>
-    <div class="theme-switcher">
-      <button id="btn-claro" title="Modo claro" aria-label="Modo claro">☀️</button>
-      <button id="btn-oscuro" title="Modo oscuro" aria-label="Modo oscuro">🌙</button>
-      <button id="btn-sol" title="Modo sol" aria-label="Modo sol">🔆</button>
+    <div class="header-actions">
+      <div class="theme-switcher">
+        <button id="btn-claro" title="Modo claro" aria-label="Modo claro">☀️</button>
+        <button id="btn-oscuro" title="Modo oscuro" aria-label="Modo oscuro">🌙</button>
+        <button id="btn-sol" title="Modo sol" aria-label="Modo sol">🔆</button>
+      </div>
+      <button
+        type="button"
+        class="cuevita-burger-btn"
+        id="cuevitaBurgerBtn"
+        aria-label="Abrir menú"
+        aria-controls="cuevitaDrawer"
+        aria-expanded="false"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
     </div>
   </header>
 
@@ -86,7 +143,37 @@
     </div>
   </div>
 
-  <script src="./js/app.js"></script>
+  <!-- Menú hamburguesa (drawer) -->
+  <div class="cuevita-backdrop" id="cuevitaBackdrop" hidden></div>
+  <nav class="cuevita-drawer" id="cuevitaDrawer" aria-label="Menú principal" hidden>
+    <div class="cuevita-drawer-head">
+      <div>
+        <strong>La Cuevita</strong>
+        <small>San Miguel, La Habana</small>
+      </div>
+      <button type="button" class="cuevita-close-btn" id="cuevitaCloseBtn" aria-label="Cerrar menú">✕</button>
+    </div>
+
+    <div class="cuevita-drawer-links">
+      <a href="#catalogo" class="cuevita-link">Ver catálogo</a>
+      <a href="#categorias-nav" class="cuevita-link">Categorías</a>
+      <button type="button" class="cuevita-link" id="cuevitaBuscarBtn">Buscar producto</button>
+      <button type="button" class="cuevita-link" id="cuevitaPedidoBtn">Mi pedido 🛒</button>
+    </div>
+
+    <div class="cuevita-drawer-actions">
+      <button type="button" class="cuevita-action-btn" id="cuevitaNotifyBtn">🔔 Activar avisos</button>
+      <button type="button" class="cuevita-action-btn secondary" id="cuevitaInstallBtn" hidden>📲 Instalar app</button>
+      <p class="cuevita-drawer-status" id="cuevitaDrawerStatus"></p>
+    </div>
+  </nav>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+  <script src="js/app.js"></script>
 
   <!-- OneSignal -->
   <script>
@@ -98,10 +185,127 @@
           serviceWorkerPath: "./push/onesignal/OneSignalSDKWorker.js",
           serviceWorkerParam: { scope: "./push/onesignal/" }
         });
+        // Opcional: mostrar el prompt de suscripción nativo
+        // await OneSignal.Slidedown.promptPush();
       } catch (err) {
         console.warn('OneSignal no se pudo inicializar:', err);
       }
     });
   </script>
+
+  <!-- Lógica del menú hamburguesa -->
+  <script>
+    (() => {
+      const burgerBtn = document.getElementById('cuevitaBurgerBtn');
+      const closeBtn = document.getElementById('cuevitaCloseBtn');
+      const backdrop = document.getElementById('cuevitaBackdrop');
+      const drawer = document.getElementById('cuevitaDrawer');
+      const buscarBtn = document.getElementById('cuevitaBuscarBtn');
+      const pedidoBtn = document.getElementById('cuevitaPedidoBtn');
+      const notifyBtn = document.getElementById('cuevitaNotifyBtn');
+      const installBtn = document.getElementById('cuevitaInstallBtn');
+      const statusEl = document.getElementById('cuevitaDrawerStatus');
+      let deferredPrompt = null;
+
+      if (!burgerBtn || !drawer || !backdrop) return;
+
+      function openDrawer(){
+        backdrop.hidden = false;
+        drawer.hidden = false;
+        requestAnimationFrame(() => drawer.classList.add('open'));
+        burgerBtn.setAttribute('aria-expanded', 'true');
+      }
+
+      function closeDrawer(){
+        drawer.classList.remove('open');
+        burgerBtn.setAttribute('aria-expanded', 'false');
+        setTimeout(() => {
+          if (!drawer.classList.contains('open')) {
+            drawer.hidden = true;
+            backdrop.hidden = true;
+          }
+        }, 220);
+      }
+
+      burgerBtn.addEventListener('click', openDrawer);
+      closeBtn?.addEventListener('click', closeDrawer);
+      backdrop.addEventListener('click', closeDrawer);
+      drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', closeDrawer));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !drawer.hidden) closeDrawer();
+      });
+
+      buscarBtn?.addEventListener('click', () => {
+        closeDrawer();
+        const input = document.getElementById('buscador');
+        input?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => input?.focus(), 250);
+      });
+
+      pedidoBtn?.addEventListener('click', () => {
+        closeDrawer();
+        const cartBtn = document.getElementById('btn-ver-carrito');
+        const cartModal = document.getElementById('cart-modal');
+        if (cartBtn && !cartBtn.closest('.hidden')) {
+          cartBtn.click();
+        } else if (cartModal) {
+          cartModal.classList.remove('hidden');
+        }
+      });
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) installBtn.hidden = false;
+      });
+
+      installBtn?.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        statusEl.textContent = outcome === 'accepted' ? 'App instalada.' : 'Instalación cancelada.';
+        deferredPrompt = null;
+        installBtn.hidden = true;
+      });
+
+      notifyBtn?.addEventListener('click', async () => {
+        statusEl.textContent = 'Revisando permisos...';
+        try {
+          if (!('Notification' in window)) {
+            statusEl.textContent = 'Este navegador no soporta notificaciones.';
+            return;
+          }
+          if (Notification.permission === 'denied') {
+            statusEl.textContent = 'Bloqueadas en Chrome. Actívalas en Configuración del sitio.';
+            return;
+          }
+
+          window.OneSignalDeferred = window.OneSignalDeferred || [];
+          window.OneSignalDeferred.push(async function(OneSignal) {
+            if (OneSignal?.Notifications?.requestPermission) {
+              await OneSignal.Notifications.requestPermission();
+            } else if (OneSignal?.Slidedown?.promptPush) {
+              await OneSignal.Slidedown.promptPush();
+            }
+            const optedIn = !!OneSignal?.User?.PushSubscription?.optedIn;
+            statusEl.textContent = optedIn
+              ? 'Avisos activos en este dispositivo.'
+              : 'Permiso solicitado. Revisa el aviso de Chrome.';
+          });
+
+          if (!window.OneSignal && Notification.permission !== 'granted') {
+            const perm = await Notification.requestPermission();
+            statusEl.textContent = perm === 'granted'
+              ? 'Permiso concedido.'
+              : 'Permiso no concedido.';
+          }
+        } catch (err) {
+          statusEl.textContent = 'Error: ' + err.message;
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
+```[cite: 2]
