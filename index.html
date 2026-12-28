@@ -12,9 +12,9 @@
   <meta property="og:title" content="La Cuevita — Tienda">
   <meta property="og:description" content="Catálogo y pedidos en San Miguel, La Habana.">
   <meta property="og:url" content="https://pkzll-010277.github.io/cuevita-catalogo/">
-  <meta property="og:image" content="https://i.postimg.cc/fyTd6MYm/puntodeventa.png">
+  <meta property="og:image" content="https://i.postimg.cc/fyTd6MYm/punto-de-venta-(1).png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://i.postimg.cc/fyTd6MYm/puntodeventa.png">
+  <meta name="twitter:image" content="https://i.postimg.cc/fyTd6MYm/punto-de-venta-(1).png">
 
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
@@ -62,6 +62,15 @@
     }
     .cuevita-action-btn.secondary{background:#e9edf4;color:#1b1b1b}
     .cuevita-drawer-status{margin:0;font-size:12px;color:#cbd5e1;min-height:16px}
+    .cuevita-qr-box{
+      display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center
+    }
+    .cuevita-qr-wrap{
+      background:#fff;padding:12px;border-radius:12px;display:inline-flex
+    }
+    .cuevita-qr-url{
+      font-size:12px;color:#888;word-break:break-all;margin:0
+    }
   </style>
 </head>
 <body>
@@ -155,6 +164,19 @@
     </div>
   </div>
 
+  <!-- Modal del código QR -->
+  <div id="qr-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Código QR de La Cuevita">
+    <div class="modal-content cuevita-qr-box">
+      <button class="modal-close" id="qr-close" aria-label="Cerrar">✕</button>
+      <h2>Comparte La Cuevita</h2>
+      <div class="cuevita-qr-wrap">
+        <canvas id="cuevitaQrCanvas"></canvas>
+      </div>
+      <p class="cuevita-qr-url">https://pkzll-010277.github.io/cuevita-catalogo/</p>
+      <button type="button" id="btn-download-qr" class="detalle-cta">Descargar QR ⬇️</button>
+    </div>
+  </div>
+
   <!-- Menú hamburguesa (drawer) -->
   <div class="cuevita-backdrop" id="cuevitaBackdrop" hidden></div>
   <nav class="cuevita-drawer" id="cuevitaDrawer" aria-label="Menú principal" hidden>
@@ -171,6 +193,7 @@
       <a href="#categorias-nav" class="cuevita-link">Categorías</a>
       <button type="button" class="cuevita-link" id="cuevitaBuscarBtn">Buscar producto</button>
       <button type="button" class="cuevita-link" id="cuevitaPedidoBtn">Mi pedido 🛒</button>
+      <button type="button" class="cuevita-link" id="cuevitaQrBtn">Ver código QR 📱</button>
     </div>
 
     <div class="cuevita-drawer-actions">
@@ -186,6 +209,7 @@
     }
   </script>
   <script src="js/app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" defer></script>
 
   <!-- OneSignal -->
   <script>
@@ -203,7 +227,7 @@
     });
   </script>
 
-  <!-- Lógica del menú hamburguesa -->
+  <!-- Lógica del menú hamburguesa y QR -->
   <script>
     (() => {
       const burgerBtn = document.getElementById('cuevitaBurgerBtn');
@@ -212,10 +236,17 @@
       const drawer = document.getElementById('cuevitaDrawer');
       const buscarBtn = document.getElementById('cuevitaBuscarBtn');
       const pedidoBtn = document.getElementById('cuevitaPedidoBtn');
+      const qrBtn = document.getElementById('cuevitaQrBtn');
+      const qrModal = document.getElementById('qr-modal');
+      const qrClose = document.getElementById('qr-close');
+      const qrCanvas = document.getElementById('cuevitaQrCanvas');
+      const qrDownloadBtn = document.getElementById('btn-download-qr');
       const notifyBtn = document.getElementById('cuevitaNotifyBtn');
       const installBtn = document.getElementById('cuevitaInstallBtn');
       const statusEl = document.getElementById('cuevitaDrawerStatus');
+      const storeUrl = 'https://pkzll-010277.github.io/cuevita-catalogo/';
       let deferredPrompt = null;
+      let qrGenerated = false;
 
       if (!burgerBtn || !drawer || !backdrop) return;
 
@@ -237,13 +268,37 @@
         }, 220);
       }
 
+      function renderQr() {
+        if (!qrCanvas || !window.QRCode) return;
+        window.QRCode.toCanvas(qrCanvas, storeUrl, { width: 220, margin: 1 }, (err) => {
+          if (!err) qrGenerated = true;
+        });
+      }
+
+      function openQrModal() {
+        closeDrawer();
+        qrModal?.classList.remove('hidden');
+        if (!qrGenerated) {
+          renderQr();
+          if (!qrGenerated) {
+            setTimeout(renderQr, 300);
+          }
+        }
+      }
+
       burgerBtn.addEventListener('click', openDrawer);
       closeBtn?.addEventListener('click', closeDrawer);
       backdrop.addEventListener('click', closeDrawer);
       drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', closeDrawer));
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !drawer.hidden) closeDrawer();
+        if (e.key === 'Escape') {
+          if (qrModal && !qrModal.classList.contains('hidden')) {
+            qrModal.classList.add('hidden');
+          } else if (!drawer.hidden) {
+            closeDrawer();
+          }
+        }
       });
 
       buscarBtn?.addEventListener('click', () => {
@@ -262,6 +317,20 @@
         } else if (cartModal) {
           cartModal.classList.remove('hidden');
         }
+      });
+
+      qrBtn?.addEventListener('click', openQrModal);
+      qrClose?.addEventListener('click', () => qrModal?.classList.add('hidden'));
+      qrModal?.addEventListener('click', (e) => {
+        if (e.target === qrModal) qrModal.classList.add('hidden');
+      });
+
+      qrDownloadBtn?.addEventListener('click', () => {
+        if (!qrCanvas) return;
+        const a = document.createElement('a');
+        a.href = qrCanvas.toDataURL('image/png');
+        a.download = 'qr-la-cuevita.png';
+        a.click();
       });
 
       window.addEventListener('beforeinstallprompt', (e) => {
@@ -318,6 +387,3 @@
   </script>
 </body>
 </html>
-```[cite: 3, 4]
-
-Recuerda que `icons/icon-512.png` debe ser un PNG real publicado en GitHub Pages (no un SVG renombrado); si más adelante subes una portada panorámica `1200x630`, solo cambia la URL de `og:image` y actualiza `og:image:width` / `og:image:height`[cite: 4].
