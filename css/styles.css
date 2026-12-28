@@ -49,7 +49,7 @@ button { -webkit-tap-highlight-color: transparent; }
   backdrop-filter: blur(16px); box-shadow: 0 4px 16px rgba(50,35,24,.04);
 }
 .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.brand-logo { width: 38px; height: 38px; border-radius: 12px; object-fit: cover; box-shadow: var(--shadow); }
+.brand-logo { width: 38px; height: 38px; border-radius: 12px; object-fit: contain; box-shadow: var(--shadow); background: var(--surface-raised); }
 .brand-name { font-weight: 850; letter-spacing: -.035em; color: var(--accent); font-size: 1.15em; white-space: nowrap; }
 .theme-switcher { display: flex; gap: 5px; }
 .theme-switcher button {
@@ -374,7 +374,20 @@ main { width: min(1180px, 100%); padding: 0 22px 30px; }
 }
 .producto:hover { transform: translateY(-5px); }
 .img-wrap { aspect-ratio: 1.15 / 1; background: color-mix(in srgb, var(--accent-soft) 70%, var(--surface)); }
-.img-wrap img { object-fit: contain; padding: 10px; mix-blend-mode: multiply; }
+.img-wrap img {
+  object-fit: contain;
+  object-position: center;
+  padding: 10px;
+  mix-blend-mode: multiply;
+  transition: transform .45s ease, filter var(--transition);
+}
+/* Encuadre automático según la proporción real de la imagen. */
+.img-wrap.imagen-vertical img { width: 86%; padding: 8px 4px; }
+.img-wrap.imagen-horizontal img { width: 100%; padding: 12px 8px; }
+.img-wrap.imagen-cuadrada img { width: 100%; padding: 10px; }
+/* Ajustes manuales opcionales definidos en la columna "encuadre" del CSV. */
+.img-wrap.encuadre-cover img { width: 100%; padding: 0; object-fit: cover !important; }
+.img-wrap.encuadre-contain img { width: 100%; padding: 10px; object-fit: contain !important; }
 body.dark .img-wrap img { mix-blend-mode: normal; }
 .producto h3 { margin-top: 15px; font-size: 1.02rem; }
 .precio { font-size: 1.3rem; }
@@ -440,3 +453,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   .hero-cta, .producto, .cart-bar { animation: none !important; transition: none !important; }
 }
+
+/* Identidad visual compartida: logo de La Cuevita */
+.cuevita-drawer-brand { display:flex; align-items:center; gap:10px; min-width:0; }
+.drawer-brand-logo { width:42px; height:42px; object-fit:contain; border-radius:12px; background:var(--surface-raised); }
