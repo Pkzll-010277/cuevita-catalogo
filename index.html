@@ -183,10 +183,8 @@
         await OneSignal.init({
           appId: "f1af1942-8c68-4da3-8430-625bba7d6fb1",
           serviceWorkerPath: "./push/onesignal/OneSignalSDKWorker.js",
-          serviceWorkerParam: { scope: "./push/onesignal/" }
+          serviceWorkerParam: { scope: "./" }
         });
-        // Opcional: mostrar el prompt de suscripción nativo
-        // await OneSignal.Slidedown.promptPush();
       } catch (err) {
         console.warn('OneSignal no se pudo inicializar:', err);
       }
@@ -308,4 +306,6 @@
   </script>
 </body>
 </html>
-```[cite: 2]
+```[cite: 3]
+
+Con eso ya tienes los dos archivos completos para subir a GitHub (`index.html` y `sw.js`)[cite: 3, 4]. Si te llega a dar algún error de *scope* al registrar el worker de OneSignal desde `./`, dime y lo ajustamos.
