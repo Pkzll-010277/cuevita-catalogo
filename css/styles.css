@@ -662,3 +662,101 @@ body.dark #producto-modal .detalle-total {
     min-height: 150px;
   }
 }
+
+
+/* v13 — protección de diseño adaptable en móviles, tablets y escritorio */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+img, video, canvas, svg {
+  max-width: 100%;
+}
+button, input, select, textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+#catalogo, main, .top-bar, .cuevita-drawer, .modal-content {
+  min-width: 0;
+}
+#producto-modal {
+  padding: 0;
+  align-items: stretch;
+  justify-content: stretch;
+  overflow: hidden;
+}
+#producto-modal .modal-content {
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding:
+    max(12px, env(safe-area-inset-top))
+    clamp(12px, 3.5vw, 30px)
+    max(16px, env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+#producto-modal .detalle-img-wrap {
+  width: 100%;
+  height: min(58dvh, 680px);
+  min-height: clamp(180px, 34dvh, 360px);
+  margin: 0 0 18px;
+  border-radius: clamp(0px, 2vw, 18px);
+}
+#producto-modal .detalle-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: clamp(0px, 1vw, 10px);
+}
+#producto-modal .modal-close {
+  position: sticky;
+  top: 0;
+  left: 0;
+  float: none;
+  margin: 0 0 -42px 0;
+  z-index: 5;
+}
+@media (max-width: 420px) {
+  #producto-modal .modal-content {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  #producto-modal .detalle-img-wrap {
+    height: min(54dvh, 520px);
+    min-height: 190px;
+  }
+  #producto-modal .cantidad-control {
+    gap: 8px;
+  }
+  #producto-modal #btn-add-cart {
+    min-height: 52px;
+    white-space: normal;
+  }
+}
+@media (max-height: 620px) {
+  #producto-modal .detalle-img-wrap {
+    height: 43dvh;
+    min-height: 145px;
+  }
+  #producto-modal .detalle-estado,
+  #producto-modal .cantidad-control {
+    margin-bottom: 10px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #producto-modal .detalle-img-wrap {
+    height: 38dvh;
+    min-height: 120px;
+  }
+}
