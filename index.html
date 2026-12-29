@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="La Cuevita">
   <meta property="og:title" content="La Cuevita — Tienda">
-  <meta property="og:description" content="Catálogo y pedidos.">
+  <meta property="og:description" content="Catálogo y pedidos en San Miguel, La Habana.">
   <meta property="og:url" content="https://pkzll-010277.github.io/cuevita-catalogo/">
   <meta property="og:image" content="https://pkzll-010277.github.io/cuevita-catalogo/icons/punto-de-venta-512.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -78,7 +78,7 @@
     }
   </style>
 </head>
-<body>  <a class="skip-link" href="#catalogo">Saltar al catálogo</a>
+<body>\n  <a class="skip-link" href="#catalogo">Saltar al catálogo</a>
   <header class="top-bar">
     <div class="brand">
       <img src="icons/punto-de-venta-192.png" alt="Logo de La Cuevita" class="brand-logo" onerror="this.style.display='none'">
@@ -108,7 +108,7 @@
   <main>
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <span class="hero-kicker"><span class="hero-kicker-dot"></span> TU TIENDA CERCANA.</span>
+        <span class="hero-kicker"><span class="hero-kicker-dot"></span> TU TIENDA CERCANA · SAN MIGUEL</span>
         <h1 id="hero-title">Lo que necesitas,<br><em>más cerca de ti.</em></h1>
         <p>Explora el catálogo, elige tus productos y prepara tu pedido en unos pocos pasos.</p>
         <a class="hero-cta" href="#catalogo">Explorar productos <span aria-hidden="true">↘</span></a>
@@ -229,7 +229,8 @@
       </section>
       <section class="checkout-section shipping-policy">
         <h3>4. Política de envíos</h3>
-        <p>Entregas de 9:00 a. m. a 8:00 p. m. Tenemos mensajeria </section>
+        <p>Entregas de 9:00 a. m. a 8:00 p. m. En Habana Vieja el envío es gratis para pedidos de $1000 CUP o más; por debajo de ese importe cuesta $50 CUP. Para otros municipios, el costo se coordina según la agencia externa.</p>
+      </section>
       <p id="checkout-error" class="checkout-error" role="alert" hidden></p>
       <button id="checkout-confirm" class="detalle-cta">Confirmar y abrir WhatsApp</button>
     </div>
@@ -279,15 +280,29 @@
   </nav>
 
   <script>
-    // Actualización automática: usa la copia local primero y recarga solo
-    // cuando una nueva versión del Service Worker toma el control.
+    // Actualización reforzada: comprobar al abrir, volver a la app,
+    // recuperar conexión y periódicamente mientras la app está visible.
     if ('serviceWorker' in navigator) {
       let yaRecargoPorActualizacion = false;
       let yaTeniaControl = !!navigator.serviceWorker.controller;
+      let ultimaComprobacion = 0;
+      const INTERVALO_COMPROBACION = 60 * 1000;
+
+      async function comprobarActualizacion(forzar = false) {
+        const ahora = Date.now();
+        if (!forzar && ahora - ultimaComprobacion < INTERVALO_COMPROBACION) return;
+        ultimaComprobacion = ahora;
+        try {
+          const registration = await navigator.serviceWorker.getRegistration('./');
+          if (registration) await registration.update();
+        } catch (err) {
+          console.info('Comprobación de actualización aplazada:', err);
+        }
+      }
 
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!yaTeniaControl) {
-          yaTeniaControl = true; // Primera instalación: no provocar una recarga extra.
+          yaTeniaControl = true;
           return;
         }
         if (yaRecargoPorActualizacion) return;
@@ -296,14 +311,24 @@
       });
 
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
-        .then((registration) => registration.update())
+        .then(async (registration) => {
+          // Si ya hay una versión esperando, activarla sin esperar otra visita.
+          if (registration.waiting) {
+            try { await registration.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (_) {}
+          }
+          await comprobarActualizacion(true);
+        })
         .catch((err) => console.warn('No se pudo comprobar la actualización:', err));
 
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          navigator.serviceWorker.getRegistration('./').then((registration) => registration?.update()).catch(() => {});
-        }
+        if (document.visibilityState === 'visible') comprobarActualizacion(true);
       });
+      window.addEventListener('pageshow', () => comprobarActualizacion(true));
+      window.addEventListener('focus', () => comprobarActualizacion());
+      window.addEventListener('online', () => comprobarActualizacion(true));
+      setInterval(() => {
+        if (document.visibilityState === 'visible') comprobarActualizacion();
+      }, INTERVALO_COMPROBACION);
     }
   </script>
   <script src="js/app.js"></script>
