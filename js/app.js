@@ -216,8 +216,11 @@ function abrirModalProducto(p) {
   badge.textContent = status.agotado ? 'Agotado' : status.pocas ? '¡Últimas unidades!' : 'Disponible';
   badge.className = `detalle-estado estado-pill ${status.agotado ? 'agotado' : status.pocas ? 'pocas' : 'disponible'}`;
   $('qty-input').value = '1'; updateProductTotal();
-  $('btn-add-cart').disabled = status.agotado;
-  $('btn-add-cart').textContent = status.agotado ? 'Producto agotado' : 'Agregar al pedido 🛒';
+  const precioValido = parsePrice(p.precio) > 0;
+  $('btn-add-cart').disabled = status.agotado || !precioValido;
+  $('btn-add-cart').textContent = status.agotado
+    ? 'Producto agotado'
+    : !precioValido ? 'Precio por confirmar' : 'Agregar al pedido 🛒';
   $('producto-modal').classList.remove('hidden');
 }
 function cerrarModalProducto() { $('producto-modal')?.classList.add('hidden'); productoActual = null; }
@@ -228,7 +231,7 @@ $('qty-plus')?.addEventListener('click', () => { $('qty-input').value = String(M
 $('qty-input')?.addEventListener('input', updateProductTotal);
 $('qty-input')?.addEventListener('change', () => { $('qty-input').value = String(Math.max(1, Math.floor(Number($('qty-input').value) || 1))); updateProductTotal(); });
 $('btn-add-cart')?.addEventListener('click', () => {
-  if (!productoActual || estadoProducto(productoActual).agotado) return;
+  if (!productoActual || estadoProducto(productoActual).agotado || parsePrice(productoActual.precio) <= 0) return;
   const qty = Math.max(1, Math.floor(Number($('qty-input').value) || 1));
   agregarAlCarrito(productoActual, qty); cerrarModalProducto(); abrirModalCarrito();
 });
@@ -240,6 +243,15 @@ function agregarAlCarrito(p, qty) {
   else carrito.push({ id, nombre: String(p.nombre || 'Producto'), precio: parsePrice(p.precio), cantidad: qty });
   guardarCarrito(); actualizarBarraCarrito();
 }
+
+window.addEventListener('storage', (event) => {
+  if (event.key === CART_KEY) {
+    carrito = readCart();
+    actualizarBarraCarrito();
+    if (!$('cart-modal')?.classList.contains('hidden')) renderizarCarrito();
+  }
+});
+
 function guardarCarrito() { safeSet(CART_KEY, JSON.stringify(carrito)); }
 function cartTotals() {
   return { items: carrito.reduce((sum, item) => sum + item.cantidad, 0), subtotal: carrito.reduce((sum, item) => sum + item.precio * item.cantidad, 0) };
