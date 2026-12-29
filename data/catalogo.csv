@@ -2,13 +2,10 @@ id,categoria,nombre,precio,imagen_url,descripcion,agotado,stock,destacado
 32,Ropa y calzado,Mono azul,4500,https://i.postimg.cc/kXrdgvJq/conjunto-pijama.jpg,conjunto de mujer azul (pijama),no,disponible,NO
 33,Ropa y calzado,Mono negro,5000,https://i.postimg.cc/rF6LwN87/CONJUNTO-DE-HOMBRE.jpg,conjunto de hombre,no,pocas,NO
 35,Ropa,Vestido amarillo,4500,https://i.postimg.cc/brzJzD1x/vestido-de-mujer-1.webp,,no,disponible,NO
-37,Ropa y calzado,Capucha morada,0,https://i.postimg.cc/P5m3CJpM/muchachacapuchamorada.png,,no,disponible,NO
-38,Ropa y calzado,Pescador,0,https://i.postimg.cc/wBgWLzL5/muchachapescador.png,,no,disponible,NO
-39,Ropa y calzado,Plaza tenis Warior,0,https://i.postimg.cc/fbDHmsYM/muchachaplazateniswarior.png,,no,disponible,NO
-40,Ropa y calzado,Short 4 puertas,0,https://i.postimg.cc/Dz6xcNc7/muchachashort4puertas.png,,no,disponible,NO
-41,Ropa y calzado,4 puertas,0,https://i.postimg.cc/9fbLBkBm/muchacho4puertas.png,,no,disponible,NO
-42,Ropa y calzado,Plaza tenis Warior 2,0,https://i.postimg.cc/fbC8vPvJ/muchachoplazateniswarior.png,,no,disponible,NO
-43,Ropa y calzado,Pitusa marca Acelan talla 34,0,https://i.postimg.cc/g0sgK7Kv/pitusa-marca-acelan-talla-34-precio.jpg,,no,disponible,NO
+37,Ropa,Sudadera lila y pantalón negro,5200,https://i.postimg.cc/rwdYhf76/1.webp,,no,disponible,NO
+38,Ropa,Blusa blanca y cargo oliva,5000,https://i.postimg.cc/ht7p8f7v/2.webp,,no,pocas,NO
+40,Ropa,Camisa crema y short beige,5300,https://i.postimg.cc/52Fn56FX/3.webp,,no,disponible,NO
+41,Ropa,Camiseta crema y joggers marrón,4800,https://i.postimg.cc/XYyQKpyZ/4.webp,,no,disponible,NO
 44,calzado,Tenis Warriors,5000,https://i.postimg.cc/yxVdVg0T/tenis.webp,,no,disponible,NO
 45,juguetes,Robot volador,6500,https://i.postimg.cc/13Tfpz1k/robot.webp,robot volador con sensor,no,pocas,NO
 46,juguetes,carro stich,6000,https://i.postimg.cc/NjV510wh/carrito-stich.webp,"carro con musica,varios tonos ,sensor de desplazamiento",no,pocas,NO
