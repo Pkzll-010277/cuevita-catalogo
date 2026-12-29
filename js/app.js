@@ -263,6 +263,7 @@ function actualizarBarraCarrito() {
   if ($('cart-total')) $('cart-total').textContent = money(subtotal);
 }
 $('btn-ver-carrito')?.addEventListener('click', abrirModalCarrito);
+$('btn-seguir-comprando')?.addEventListener('click', cerrarModalCarrito);
 function abrirModalCarrito() { renderizarCarrito(); $('cart-modal')?.classList.remove('hidden'); }
 function cerrarModalCarrito() { $('cart-modal')?.classList.add('hidden'); }
 $('cart-close')?.addEventListener('click', cerrarModalCarrito);
@@ -275,16 +276,17 @@ function renderizarCarrito() {
   }
   carrito.forEach((item, index) => {
     const row = document.createElement('div'); row.className = 'cart-item';
+    const icon = document.createElement('span'); icon.className = 'cart-item-icon'; icon.textContent = '🛍️'; icon.setAttribute('aria-hidden', 'true');
     const info = document.createElement('div'); info.className = 'cart-item-info';
     const name = document.createElement('strong'); name.textContent = item.nombre;
-    const detail = document.createElement('small'); detail.textContent = `${money(item.precio)} × ${item.cantidad} = ${money(item.precio * item.cantidad)}`;
+    const detail = document.createElement('small'); detail.className = 'cart-item-price'; detail.textContent = `${money(item.precio)} × ${item.cantidad} = ${money(item.precio * item.cantidad)}`;
     info.append(name, detail);
     const controls = document.createElement('div'); controls.className = 'cart-item-qty';
     controls.append(makeButton('−', '', () => cambiarCantidad(index, -1)));
     const count = document.createElement('span'); count.textContent = String(item.cantidad); controls.append(count);
     controls.append(makeButton('+', '', () => cambiarCantidad(index, 1)));
     controls.append(makeButton('🗑️', 'remove-item', () => eliminarItem(index)));
-    row.append(info, controls); container.append(row);
+    row.append(icon, info, controls); container.append(row);
   });
   $('cart-modal-total').textContent = money(cartTotals().subtotal);
 }
@@ -294,12 +296,23 @@ function cambiarCantidad(index, delta) {
 }
 function eliminarItem(index) { carrito.splice(index, 1); guardarCarrito(); renderizarCarrito(); actualizarBarraCarrito(); }
 
-function shippingInfo(municipality, subtotal) {
+function shippingInfo(municipality, subtotal, delivery = 'Mensajería') {
+  if (delivery === 'Recoger en el local') return { label: 'Recogida en el local — sin envío', cost: 0, total: subtotal, adjustable: false };
   if (municipality === 'Habana Vieja') {
     const cost = subtotal >= 1000 ? 0 : 50;
     return { label: cost === 0 ? 'Gratis' : money(cost), cost, total: subtotal + cost, adjustable: false };
   }
   return { label: 'A coordinar con agencia externa', cost: null, total: null, adjustable: true };
+}
+function selectedDelivery() {
+  return document.querySelector('input[name="checkout-delivery"]:checked')?.value || 'Mensajería';
+}
+function updateDeliveryFields() {
+  const pickup = selectedDelivery() === 'Recoger en el local';
+  $('delivery-address-fields').hidden = pickup;
+  $('checkout-municipality').required = !pickup;
+  $('checkout-address').required = !pickup;
+  updateCheckoutShipping();
 }
 function renderCheckoutSummary() {
   const list = $('checkout-items'); list.replaceChildren();
@@ -307,66 +320,61 @@ function renderCheckoutSummary() {
     const line = document.createElement('p'); line.className = 'checkout-item-line';
     line.textContent = `${item.nombre} × ${item.cantidad} — ${money(item.precio * item.cantidad)}`; list.append(line);
   });
-  const subtotal = cartTotals().subtotal;
-  $('checkout-subtotal').textContent = money(subtotal);
+  $('checkout-subtotal').textContent = money(cartTotals().subtotal);
   updateCheckoutShipping();
 }
 function updateCheckoutShipping() {
+  const delivery = selectedDelivery();
   const municipality = $('checkout-municipality').value;
-  const info = shippingInfo(municipality, cartTotals().subtotal);
-  $('checkout-shipping').textContent = municipality ? info.label : 'Se calcula al elegir el municipio';
-  $('checkout-total').textContent = !municipality ? '—' : info.adjustable ? 'Subtotal + envío por confirmar' : money(info.total);
+  const info = shippingInfo(municipality, cartTotals().subtotal, delivery);
+  $('checkout-shipping').textContent = delivery === 'Recoger en el local' ? 'No aplica' : municipality ? info.label : 'Se coordina según el municipio';
+  $('checkout-total').textContent = delivery === 'Recoger en el local' ? money(cartTotals().subtotal) : !municipality ? 'Subtotal + envío por confirmar' : info.adjustable ? 'Subtotal + envío por confirmar' : money(info.total);
 }
 function openCheckout() {
   if (!carrito.length) { alert('Tu pedido está vacío.'); return; }
   renderCheckoutSummary(); $('checkout-error').hidden = true;
   $('checkout-modal').classList.remove('hidden');
   cerrarModalCarrito();
+  updateDeliveryFields();
 }
 $('btn-enviar-wa')?.addEventListener('click', openCheckout);
 $('checkout-close')?.addEventListener('click', () => $('checkout-modal').classList.add('hidden'));
 $('checkout-modal')?.addEventListener('click', (e) => { if (e.target.id === 'checkout-modal') $('checkout-modal').classList.add('hidden'); });
 $('checkout-municipality')?.addEventListener('change', updateCheckoutShipping);
-function toggleCashField() {
-  const cash = document.querySelector('input[name="checkout-payment"]:checked')?.value === 'Efectivo';
-  $('cash-bill-wrap').hidden = !cash;
-  $('checkout-bill').required = cash;
-}
-document.querySelectorAll('input[name="checkout-payment"]').forEach((radio) => radio.addEventListener('change', toggleCashField));
-toggleCashField();
+document.querySelectorAll('input[name="checkout-delivery"]').forEach((radio) => radio.addEventListener('change', updateDeliveryFields));
 function construirMensajePedido(details) {
   const subtotal = cartTotals().subtotal;
-  const shipping = shippingInfo(details.municipality, subtotal);
+  const shipping = shippingInfo(details.municipality, subtotal, details.delivery);
   let msg = 'Hola La Cuevita, quiero confirmar este pedido:\n\n';
   carrito.forEach((item, i) => { msg += `${i + 1}. ${item.nombre} × ${item.cantidad} — ${money(item.precio * item.cantidad)}\n`; });
-  msg += `\nSubtotal: ${money(subtotal)}\nEnvío: ${shipping.label}\nTotal: ${shipping.adjustable ? 'Subtotal + envío por confirmar' : money(shipping.total)}\n\n`;
-  msg += `Nombre: ${details.name}\nTeléfono: ${details.phone}\nMunicipio: ${details.municipality}\nDirección: ${details.address}\nPago: ${details.payment}`;
-  if (details.payment === 'Efectivo') msg += `\nPaga con: ${details.bill} CUP`;
+  msg += `\nSubtotal: ${money(subtotal)}\n`;
+  if (details.delivery === 'Recoger en el local') {
+    msg += 'Entrega: Recoger en el local\nEnvío: No aplica\n';
+    msg += `Total: ${money(subtotal)}\n\nLa Cuevita coordinará contigo los detalles para recoger el pedido.\n`;
+  } else {
+    msg += `Entrega: Mensajería\nMunicipio: ${details.municipality}\nDirección: ${details.address}\nEnvío: ${shipping.label}\nTotal: ${shipping.adjustable ? 'Subtotal + envío por confirmar' : money(shipping.total)}\n`;
+  }
+  msg += `\nNombre: ${details.name}\nTeléfono: ${details.phone}`;
   return msg;
 }
 $('checkout-confirm')?.addEventListener('click', () => {
   const name = $('checkout-name').value.trim();
   const phone = $('checkout-phone').value.trim();
-  const municipality = $('checkout-municipality').value;
-  const address = $('checkout-address').value.trim();
-  const payment = document.querySelector('input[name="checkout-payment"]:checked')?.value || '';
-  const bill = $('checkout-bill').value;
+  const delivery = selectedDelivery();
+  const municipality = delivery === 'Mensajería' ? $('checkout-municipality').value : '';
+  const address = delivery === 'Mensajería' ? $('checkout-address').value.trim() : '';
   const error = $('checkout-error');
-  if (!name || !phone || !municipality || !address || (payment === 'Efectivo' && !bill)) {
-    error.textContent = 'Completa todos los datos obligatorios y selecciona el billete si pagarás en efectivo.';
+  if (!name || !phone || (delivery === 'Mensajería' && (!municipality || !address))) {
+    error.textContent = 'Completa tu nombre y teléfono. Si elegiste mensajería, indica también el municipio y la dirección.';
     error.hidden = false; return;
   }
-  const message = encodeURIComponent(construirMensajePedido({ name, phone, municipality, address, payment, bill }));
+  const message = encodeURIComponent(construirMensajePedido({ name, phone, municipality, address, delivery }));
   window.open(`https://wa.me/${WHATSAPP_NUM}?text=${message}`, '_blank', 'noopener,noreferrer');
 });
 $('btn-enviar-sms')?.addEventListener('click', () => {
   if (!carrito.length) { alert('Tu pedido está vacío.'); return; }
   const lines = carrito.map((x) => `${x.nombre} × ${x.cantidad} — ${money(x.precio * x.cantidad)}`).join('\n');
   window.location.href = `sms:${SMS_NUM}?body=${encodeURIComponent(`Pedido La Cuevita\n${lines}\nTotal: ${money(cartTotals().subtotal)}`)}`;
-});
-$('btn-vaciar')?.addEventListener('click', () => {
-  if (!confirm('¿Vaciar todo el pedido?')) return;
-  carrito = []; guardarCarrito(); renderizarCarrito(); actualizarBarraCarrito();
 });
 
 document.addEventListener('keydown', (e) => {
