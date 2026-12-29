@@ -145,7 +145,7 @@
   <!-- Modal de detalle / cantidad -->
   <div id="producto-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-content producto-detalle">
-      <button class="modal-close" id="modal-close" aria-label="Cerrar">✕</button>
+      <button class="modal-close" id="modal-close" aria-label="Volver al catálogo">←</button>
       <div class="detalle-img-wrap">
         <img id="detalle-img" src="" alt="" loading="lazy">
       </div>
@@ -280,55 +280,68 @@
   </nav>
 
   <script>
-    // Actualización reforzada: comprobar al abrir, volver a la app,
-    // recuperar conexión y periódicamente mientras la app está visible.
+    // Registro y actualización segura del Service Worker de La Cuevita.
     if ('serviceWorker' in navigator) {
-      let yaRecargoPorActualizacion = false;
-      let yaTeniaControl = !!navigator.serviceWorker.controller;
+      let recargaEnCurso = false;
+      let comprobacionEnCurso = false;
       let ultimaComprobacion = 0;
-      const INTERVALO_COMPROBACION = 60 * 1000;
+      const INTERVALO = 5 * 60 * 1000;
 
       async function comprobarActualizacion(forzar = false) {
-        const ahora = Date.now();
-        if (!forzar && ahora - ultimaComprobacion < INTERVALO_COMPROBACION) return;
-        ultimaComprobacion = ahora;
+        if (comprobacionEnCurso) return;
+        if (!navigator.onLine) return;
+        if (!forzar && Date.now() - ultimaComprobacion < INTERVALO) return;
+        comprobacionEnCurso = true;
+        ultimaComprobacion = Date.now();
         try {
-          const registration = await navigator.serviceWorker.getRegistration('./');
-          if (registration) await registration.update();
-        } catch (err) {
-          console.info('Comprobación de actualización aplazada:', err);
+          const registro = await navigator.serviceWorker.getRegistration(
+            new URL('./', location.href).pathname
+          );
+          if (registro) {
+            await registro.update();
+            if (registro.waiting && navigator.serviceWorker.controller) {
+              registro.waiting.postMessage({ type: 'SKIP_WAITING' });
+            }
+          }
+        } catch (error) {
+          console.info('[Cuevita] Actualización pendiente de conexión:', error);
+        } finally {
+          comprobacionEnCurso = false;
         }
       }
 
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!yaTeniaControl) {
-          yaTeniaControl = true;
-          return;
-        }
-        if (yaRecargoPorActualizacion) return;
-        yaRecargoPorActualizacion = true;
+        if (recargaEnCurso) return;
+        recargaEnCurso = true;
         window.location.reload();
       });
 
-      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
-        .then(async (registration) => {
-          // Si ya hay una versión esperando, activarla sin esperar otra visita.
-          if (registration.waiting) {
-            try { await registration.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (_) {}
+      navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+        .then((registro) => {
+          if (registro.waiting && navigator.serviceWorker.controller) {
+            registro.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
-          await comprobarActualizacion(true);
+          comprobarActualizacion(true);
+          registro.addEventListener('updatefound', () => {
+            const nuevo = registro.installing;
+            if (!nuevo) return;
+            nuevo.addEventListener('statechange', () => {
+              if (nuevo.state === 'installed' && navigator.serviceWorker.controller) {
+                nuevo.postMessage({ type: 'SKIP_WAITING' });
+              }
+            });
+          });
         })
-        .catch((err) => console.warn('No se pudo comprobar la actualización:', err));
+        .catch((error) => console.warn('[Cuevita] No se pudo registrar el Service Worker:', error));
 
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') comprobarActualizacion(true);
       });
       window.addEventListener('pageshow', () => comprobarActualizacion(true));
-      window.addEventListener('focus', () => comprobarActualizacion());
       window.addEventListener('online', () => comprobarActualizacion(true));
       setInterval(() => {
         if (document.visibilityState === 'visible') comprobarActualizacion();
-      }, INTERVALO_COMPROBACION);
+      }, INTERVALO);
     }
   </script>
   <script src="js/app.js"></script>
@@ -342,7 +355,7 @@
         await OneSignal.init({
           appId: "f1af1942-8c68-4da3-8430-625bba7d6fb1",
           serviceWorkerPath: "./push/onesignal/OneSignalSDKWorker.js",
-          serviceWorkerParam: { scope: "./" }
+          serviceWorkerParam: { scope: new URL("./push/onesignal/", location.href).pathname }
         });
       } catch (err) {
         console.warn('OneSignal no se pudo inicializar:', err);

@@ -78,77 +78,34 @@ function parsePrice(value) {
   return Number.isFinite(n) && n >= 0 ? n : 0;
 }
 
-function mostrarCatalogo(text, origen = 'cache') {
-  try {
-    const nuevos = text ? parseCSV(text) : [];
-    if (!nuevos.length && !text) return false;
-    productos = nuevos;
-    productos.sort((a, b) => Number(String(b.destacado || '').toUpperCase() === 'SI') - Number(String(a.destacado || '').toUpperCase() === 'SI'));
-    if (origen === 'red' && text) safeSet(CATALOG_CACHE, text);
-    if ($('loading')) $('loading').hidden = true;
-    renderizarCategorias();
-    renderizarProductos();
-    actualizarBarraCarrito();
-    return true;
-  } catch (err) {
-    console.error('No se pudo leer el catálogo:', err);
-    if (!productos.length && $('loading')) $('loading').textContent = 'No se pudo leer el catálogo. Revisa el archivo catalogo.csv.';
-    return false;
-  }
-}
-
 async function cargarCatalogo() {
-  // 1) Mostrar primero la última copia guardada: no esperar a Internet.
-  const copiaLocal = safeGet(CATALOG_CACHE, '');
-  if (copiaLocal) mostrarCatalogo(copiaLocal, 'cache');
-
-  // 2) Recuperar también la copia del Service Worker si localStorage está vacío.
-  if (!productos.length && 'caches' in window) {
-    try {
-      const cacheNames = (await caches.keys()).filter((name) => name.startsWith('cuevita-')).reverse();
-      for (const cacheName of cacheNames) {
-        const cache = await caches.open(cacheName);
-        const cached = await cache.match(new URL(CSV_URL, location.href).href) || await cache.match(CSV_URL);
-        if (cached) {
-          const cachedText = await cached.text();
-          if (mostrarCatalogo(cachedText, 'cache')) {
-            safeSet(CATALOG_CACHE, cachedText);
-            break;
-          }
-        }
-      }
-    } catch (err) { console.info('No se pudo leer la copia offline del catálogo.', err); }
-  }
-
-  // 3) Consultar la versión más reciente. Si falla Internet, se conserva lo guardado.
+  let text = '';
   try {
     const res = await fetch(CSV_URL, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const text = await res.text();
-    if (text) mostrarCatalogo(text, 'red');
-  } catch (err) {
-    console.info('Sin conexión o actualización no disponible; se mantiene el catálogo guardado.', err);
-    if (!productos.length && $('loading')) $('loading').textContent = 'No hay una copia del catálogo disponible. Conéctate a Internet para cargarla por primera vez.';
-  }
-}
-
-// El Service Worker avisa cuando termina de actualizar el catálogo en segundo plano.
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.addEventListener('message', async (event) => {
-    if (event.data?.type !== 'CUEVITA_CATALOG_UPDATED' || !('caches' in window)) return;
+    if (res.ok) text = await res.text();
+  } catch (err) { console.info('Catálogo remoto no disponible; se probará la copia local.', err); }
+  if (!text && 'caches' in window) {
     try {
-      const names = (await caches.keys()).filter((name) => name.startsWith('cuevita-')).reverse();
-      for (const name of names) {
-        const cache = await caches.open(name);
-        const response = await cache.match(new URL(CSV_URL, location.href).href) || await cache.match(CSV_URL);
-        if (response) {
-          const text = await response.text();
-          if (text && text !== safeGet(CATALOG_CACHE, '')) mostrarCatalogo(text, 'red');
-          break;
-        }
-      }
-    } catch (err) { console.info('No se pudo aplicar la actualización del catálogo.', err); }
-  });
+      const cache = await caches.open('cuevita-catalogo-v3');
+      const cached = await cache.match(CSV_URL);
+      if (cached) text = await cached.text();
+    } catch (err) { console.info('No se pudo leer la caché del catálogo.', err); }
+  }
+  if (!text) text = safeGet(CATALOG_CACHE, '');
+  try {
+    productos = text ? parseCSV(text) : [];
+    if (text && productos.length) safeSet(CATALOG_CACHE, text);
+  } catch (err) {
+    console.error('No se pudo leer el catálogo:', err);
+    productos = [];
+    const loading = $('loading');
+    if (loading) loading.textContent = 'No se pudo leer el catálogo. Revisa el archivo catalogo.csv.';
+  }
+  productos.sort((a, b) => Number(String(b.destacado || '').toUpperCase() === 'SI') - Number(String(a.destacado || '').toUpperCase() === 'SI'));
+  if ($('loading')) $('loading').hidden = true;
+  renderizarCategorias();
+  renderizarProductos();
+  actualizarBarraCarrito();
 }
 
 function makeButton(text, className, onClick) {
@@ -214,45 +171,10 @@ function renderizarProductos() {
     const imageWrap = document.createElement('div'); imageWrap.className = 'img-wrap';
     const imageUrl = p.imagen_url || p.imagen || '';
     if (imageUrl) {
-      const image = document.createElement('img');
-      image.src = imageUrl;
-      image.alt = p.nombre || 'Producto';
-      image.loading = 'lazy';
-      image.decoding = 'async';
-
-      // Encuadre manual opcional desde el CSV: contain, cover o auto.
-      // En auto se analiza la proporción real al cargar la imagen.
-      const encuadre = String(p.encuadre || 'auto').trim().toLowerCase();
-      if (encuadre === 'cover' || encuadre === 'contain') {
-        image.dataset.fit = encuadre;
-        imageWrap.classList.add(`encuadre-${encuadre}`);
-      } else {
-        image.dataset.fit = 'auto';
-      }
-
-      image.addEventListener('load', () => {
-        const ratio = image.naturalWidth / Math.max(image.naturalHeight, 1);
-        imageWrap.classList.remove('imagen-vertical', 'imagen-horizontal', 'imagen-cuadrada');
-        if (ratio < 0.82) imageWrap.classList.add('imagen-vertical');
-        else if (ratio > 1.28) imageWrap.classList.add('imagen-horizontal');
-        else imageWrap.classList.add('imagen-cuadrada');
-
-        if (image.dataset.fit === 'auto') {
-          // contain evita cortar productos; la escala se adapta a la orientación.
-          image.style.objectFit = 'contain';
-        }
-      }, { once: true });
-
-      image.addEventListener('error', () => {
-        image.remove();
-        imageWrap.classList.add('sin-img');
-        fallbackLetter(imageWrap, p.nombre);
-      }, { once: true });
+      const image = document.createElement('img'); image.src = imageUrl; image.alt = p.nombre || 'Producto'; image.loading = 'lazy';
+      image.addEventListener('error', () => { image.remove(); imageWrap.classList.add('sin-img'); fallbackLetter(imageWrap, p.nombre); }, { once: true });
       imageWrap.append(image);
-    } else {
-      imageWrap.classList.add('sin-img');
-      fallbackLetter(imageWrap, p.nombre);
-    }
+    } else { imageWrap.classList.add('sin-img'); fallbackLetter(imageWrap, p.nombre); }
     card.append(imageWrap);
     const name = document.createElement('h3'); name.textContent = p.nombre || 'Sin nombre'; card.append(name);
     if (p.descripcion) { const desc = document.createElement('p'); desc.className = 'desc'; desc.textContent = p.descripcion; card.append(desc); }
@@ -294,8 +216,11 @@ function abrirModalProducto(p) {
   badge.textContent = status.agotado ? 'Agotado' : status.pocas ? '¡Últimas unidades!' : 'Disponible';
   badge.className = `detalle-estado estado-pill ${status.agotado ? 'agotado' : status.pocas ? 'pocas' : 'disponible'}`;
   $('qty-input').value = '1'; updateProductTotal();
-  $('btn-add-cart').disabled = status.agotado;
-  $('btn-add-cart').textContent = status.agotado ? 'Producto agotado' : 'Agregar al pedido 🛒';
+  const precioValido = parsePrice(p.precio) > 0;
+  $('btn-add-cart').disabled = status.agotado || !precioValido;
+  $('btn-add-cart').textContent = status.agotado
+    ? 'Producto agotado'
+    : !precioValido ? 'Precio por confirmar' : 'Agregar al pedido 🛒';
   $('producto-modal').classList.remove('hidden');
 }
 function cerrarModalProducto() { $('producto-modal')?.classList.add('hidden'); productoActual = null; }
@@ -306,7 +231,7 @@ $('qty-plus')?.addEventListener('click', () => { $('qty-input').value = String(M
 $('qty-input')?.addEventListener('input', updateProductTotal);
 $('qty-input')?.addEventListener('change', () => { $('qty-input').value = String(Math.max(1, Math.floor(Number($('qty-input').value) || 1))); updateProductTotal(); });
 $('btn-add-cart')?.addEventListener('click', () => {
-  if (!productoActual || estadoProducto(productoActual).agotado) return;
+  if (!productoActual || estadoProducto(productoActual).agotado || parsePrice(productoActual.precio) <= 0) return;
   const qty = Math.max(1, Math.floor(Number($('qty-input').value) || 1));
   agregarAlCarrito(productoActual, qty); cerrarModalProducto(); abrirModalCarrito();
 });
@@ -318,6 +243,15 @@ function agregarAlCarrito(p, qty) {
   else carrito.push({ id, nombre: String(p.nombre || 'Producto'), precio: parsePrice(p.precio), cantidad: qty });
   guardarCarrito(); actualizarBarraCarrito();
 }
+
+window.addEventListener('storage', (event) => {
+  if (event.key === CART_KEY) {
+    carrito = readCart();
+    actualizarBarraCarrito();
+    if (!$('cart-modal')?.classList.contains('hidden')) renderizarCarrito();
+  }
+});
+
 function guardarCarrito() { safeSet(CART_KEY, JSON.stringify(carrito)); }
 function cartTotals() {
   return { items: carrito.reduce((sum, item) => sum + item.cantidad, 0), subtotal: carrito.reduce((sum, item) => sum + item.precio * item.cantidad, 0) };
