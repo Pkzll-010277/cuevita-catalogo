@@ -1,6 +1,6 @@
 id,categoria,nombre,precio,imagen_url,descripcion,agotado,stock,destacado
-32,Ropa y calzado,Mono azul,4500,https://i.postimg.cc/kXrdgvJq/conjunto-pijama.jpg,conjunto de mujer azul (pijama),no,disponible,NO
-33,Ropa y calzado,Mono negro,5000,https://i.postimg.cc/rF6LwN87/CONJUNTO-DE-HOMBRE.jpg,conjunto de hombre,no,pocas,NO
+32,Ropa,Mono azul,4500,https://i.postimg.cc/kXrdgvJq/conjunto-pijama.jpg,conjunto de mujer azul (pijama),no,disponible,NO
+33,Ropa,Mono negro,5000,https://i.postimg.cc/rF6LwN87/CONJUNTO-DE-HOMBRE.jpg,conjunto de hombre,no,pocas,NO
 35,Ropa,Vestido amarillo,4500,https://i.postimg.cc/brzJzD1x/vestido-de-mujer-1.webp,,no,disponible,NO
 37,Ropa,Sudadera lila y pantalón negro,5200,https://i.postimg.cc/rwdYhf76/1.webp,,no,disponible,NO
 38,Ropa,Blusa blanca y cargo oliva,5000,https://i.postimg.cc/ht7p8f7v/2.webp,,no,pocas,NO
