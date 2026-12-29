@@ -1,540 +1,788 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>La Cuevita — Tienda</title>
-  <meta name="description" content="Catálogo y pedidos en San Miguel, La Habana.">
+/* LA CUEVITA — sistema visual */
+:root {
+  color-scheme: light;
+  --bg: #f7f3ed;
+  --surface: #fffdfa;
+  --surface-raised: #ffffff;
+  --text: #29231f;
+  --text-muted: #766c64;
+  --accent: #b94332;
+  --accent-dark: #963626;
+  --accent-soft: #f6e5df;
+  --gold: #f4c65e;
+  --border: #eadfd5;
+  --shadow: 0 8px 26px rgba(62, 43, 31, .08);
+  --shadow-hover: 0 18px 38px rgba(62, 43, 31, .17);
+  --radius: 20px;
+  --transition: 240ms cubic-bezier(.2,.75,.25,1);
+  --font-size: 16px;
+}
+body.dark {
+  color-scheme: dark;
+  --bg: #171411; --surface: #211c18; --surface-raised: #29221d;
+  --text: #f8efe6; --text-muted: #b9a99b; --accent: #ed795d;
+  --accent-dark: #d96149; --accent-soft: #3e2923; --gold: #f5cc70;
+  --border: #3b3029; --shadow: 0 8px 26px rgba(0,0,0,.28); --shadow-hover: 0 18px 38px rgba(0,0,0,.42);
+}
+body.sun {
+  --bg: #000; --surface: #0b0b0b; --surface-raised: #111; --text: #fff;
+  --text-muted: #ddd; --accent: #ffeb00; --accent-dark: #e0ce00; --accent-soft: #242200;
+  --gold: #ffeb00; --border: #777; --shadow: none; --shadow-hover: 0 0 0 2px #ffeb00;
+  --font-size: 18px; font-weight: 600;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: radial-gradient(ellipse at 50% -20%, rgba(242, 196, 155, .18), transparent 55%), var(--bg);
+  color: var(--text); font: var(--font-size)/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding-bottom: calc(110px + env(safe-area-inset-bottom));
+  transition: background var(--transition), color var(--transition);
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, select, textarea { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+.top-bar {
+  position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; padding: 10px max(16px, calc((100vw - 1120px)/2));
+  background: color-mix(in srgb, var(--surface) 90%, transparent); border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(16px); box-shadow: 0 4px 16px rgba(50,35,24,.04);
+}
+.brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.brand-logo { width: 38px; height: 38px; border-radius: 12px; object-fit: contain; box-shadow: var(--shadow); background: var(--surface-raised); }
+.brand-name { font-weight: 850; letter-spacing: -.035em; color: var(--accent); font-size: 1.15em; white-space: nowrap; }
+.theme-switcher { display: flex; gap: 5px; }
+.theme-switcher button {
+  width: 38px; height: 38px; padding: 0; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--surface); color: var(--text); cursor: pointer; transition: transform var(--transition), background var(--transition), border-color var(--transition);
+}
+.theme-switcher button:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--accent-soft); }
+.theme-switcher button:active { transform: scale(.94); }
+main { width: min(1120px, 100%); margin: 0 auto; }
+.search-bar { position: relative; margin: 22px 16px 14px; }
+.search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); opacity: .65; }
+#buscador {
+  width: 100%; padding: 14px 18px 14px 46px; border-radius: 16px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 1em; outline: none;
+  box-shadow: var(--shadow); transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+}
+#buscador:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow); transform: translateY(-1px); }
+#categorias-nav {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 2px 16px 16px;
+  max-height: 104px; overflow: hidden; transition: max-height .35s ease;
+}
+#categorias-nav.categories-expanded { max-height: 1000px; }
+.category-chip, .category-toggle {
+  border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px;
+  background: var(--surface); color: var(--text); font-size: .9em; font-weight: 700;
+  cursor: pointer; transition: transform var(--transition), background var(--transition), color var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+.category-chip:hover, .category-toggle:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 5px 14px rgba(90,45,30,.1); }
+.category-chip:active, .category-toggle:active { transform: scale(.96); }
+.category-chip.activa { color: #fff; background: var(--accent); border-color: var(--accent); box-shadow: 0 5px 14px color-mix(in srgb, var(--accent) 30%, transparent); }
+body.sun .category-chip.activa { color: #000; }
+.category-extra { display: none; }
+.categories-expanded .category-extra { display: inline-flex; animation: chipIn .25s both; }
+.category-toggle { color: var(--accent); border-style: dashed; }
+@keyframes chipIn { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.loading { text-align: center; padding: 40px 16px; color: var(--text-muted); }
+[hidden] { display: none !important; }
+#catalogo { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 18px; padding: 4px 16px 30px; }
+.producto {
+  --lift: 0px; position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow); cursor: pointer; display: flex; flex-direction: column; min-width: 0;
+  transform: translateY(0); transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition), background var(--transition);
+  animation: cardEnter .55s both; animation-delay: calc(var(--card-index, 0) * 55ms);
+}
+.producto:hover { transform: translateY(-7px); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); box-shadow: var(--shadow-hover); }
+.producto:active { transform: translateY(-2px) scale(.985); }
+.producto:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.producto.agotado { opacity: .62; filter: grayscale(.28); }
+@keyframes cardEnter { from { opacity: 0; transform: translateY(20px) scale(.975); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.img-wrap {
+  width: 100%; aspect-ratio: 1.18 / 1; background: var(--accent-soft); display: flex; align-items: center;
+  justify-content: center; overflow: hidden; position: relative;
+}
+.img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform .65s cubic-bezier(.2,.7,.25,1), filter var(--transition); }
+.producto:hover .img-wrap img { transform: scale(1.075); }
+.img-wrap.sin-img { background: linear-gradient(145deg, var(--accent-soft), var(--surface-raised)); }
+.sin-img-fallback { font-size: 3em; font-weight: 900; color: var(--accent); opacity: .78; }
+.producto h3 { margin: 14px 14px 5px; font-size: 1em; line-height: 1.25; min-height: 2.5em; letter-spacing: -.015em; animation: textRise .5s .08s both; }
+.desc { margin: 0 14px 8px; color: var(--text-muted); font-size: .84em; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; animation: textRise .5s .14s both; }
+.precio { margin: auto 14px 12px; padding-top: 5px; font-size: 1.25em; font-weight: 900; letter-spacing: -.025em; color: var(--accent); animation: textRise .5s .2s both; }
+.estado-pill { display: inline-flex; width: fit-content; margin: 0 14px 14px; padding: 4px 10px; border-radius: 999px; font-size: .75em; font-weight: 800; letter-spacing: .01em; }
+.estado-pill.disponible { background: #e0f4e6; color: #22663a; }
+body.dark .estado-pill.disponible { background: #173b25; color: #a2e8b4; }
+.estado-pill.pocas { background: #fff1ce; color: #865500; }
+body.dark .estado-pill.pocas { background: #493500; color: #ffdc7a; }
+.estado-pill.agotado { background: #fbe1df; color: #9c2d25; }
+body.dark .estado-pill.agotado { background: #451b1a; color: #ffaaa3; }
+.badge-destacado { position: absolute; z-index: 2; top: 11px; left: 11px; background: var(--gold); color: #302314; font-size: .74em; font-weight: 900; padding: 5px 10px; border-radius: 999px; box-shadow: 0 4px 12px rgba(0,0,0,.16); animation: badgePop .45s .2s both; }
+@keyframes badgePop { from { opacity: 0; transform: scale(.7) rotate(-5deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes textRise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+.empty-state { grid-column: 1 / -1; padding: 28px; margin: 4px 0; border: 1px dashed var(--border); border-radius: 18px; text-align: center; color: var(--text-muted); background: var(--surface); }
+.cart-bar { position: fixed; left: 14px; right: 14px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 150; display: flex; justify-content: space-between; align-items: center; gap: 12px; width: min(650px, calc(100% - 28px)); margin: auto; background: var(--accent); color: #fff; border-radius: 18px; padding: 12px 16px; box-shadow: 0 12px 30px rgba(0,0,0,.24); animation: slideUp .38s cubic-bezier(.2,.8,.25,1) both; }
+.cart-bar.hidden { display: none; }
+@keyframes slideUp { from { transform: translateY(90px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.cart-bar-info { font-size: .94em; font-weight: 700; }
+.cart-bar-btn { background: #fff; color: var(--accent-dark); border: 0; border-radius: 12px; padding: 10px 15px; font-weight: 850; cursor: pointer; transition: transform var(--transition), box-shadow var(--transition); }
+.cart-bar-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,.17); }
+.modal { position: fixed; inset: 0; background: rgba(15,12,10,.66); backdrop-filter: blur(7px); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 1000; animation: fadeIn .2s ease both; }
+.modal.hidden { display: none; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal-content { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 22px; max-width: 480px; width: 100%; max-height: min(92dvh, 900px); overflow-y: auto; padding: 24px; position: relative; box-shadow: 0 24px 80px rgba(0,0,0,.28); animation: popIn .3s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes popIn { from { opacity: 0; transform: scale(.96) translateY(16px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.modal-close { position: sticky; float: right; top: 0; margin: -8px -8px 0 8px; background: var(--accent-soft); border: 0; border-radius: 50%; width: 36px; height: 36px; font-size: 1em; cursor: pointer; color: var(--text); z-index: 2; transition: transform var(--transition), background var(--transition); }
+.modal-close:hover { transform: rotate(90deg); background: var(--accent); color: white; }
+.detalle-img-wrap { width: 100%; aspect-ratio: 1.5 / 1; border-radius: 15px; overflow: hidden; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; margin-bottom: 15px; clear: both; }
+.detalle-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+.producto-detalle h2, .cart-content h2, .checkout-content h2 { margin: 0 0 8px; font-size: 1.35em; letter-spacing: -.025em; }
+.detalle-precio { color: var(--text-muted); margin: 4px 0; }
+.detalle-total { display: inline-block; margin: 2px 0 12px; padding: 7px 12px; color: var(--accent-dark); background: var(--accent-soft); border-radius: 11px; font-size: 1.12em; font-weight: 900; }
+body.dark .detalle-total { color: var(--accent); }
+.detalle-desc { color: var(--text-muted); margin: 0 0 10px; }
+.detalle-estado { display: inline-flex; margin: 0 0 12px; padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: .85em; }
+.detalle-cta { display: block; width: 100%; text-align: center; background: var(--accent); color: #fff; text-decoration: none; padding: 13px 15px; border-radius: 13px; font-weight: 850; font-size: 1em; border: 0; cursor: pointer; margin-top: 8px; transition: transform var(--transition), background var(--transition), box-shadow var(--transition); }
+.detalle-cta:hover { transform: translateY(-2px); background: var(--accent-dark); box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 27%, transparent); }
+.detalle-cta:active { transform: scale(.98); }
+.detalle-cta:disabled { opacity: .58; cursor: not-allowed; transform: none; }
+.detalle-cta.secondary { background: #287f55; }
+.detalle-cta.danger { background: #a6342d; }
+.cantidad-control { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 10px 0 16px; }
+.cantidad-control button { width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-raised); color: var(--text); font-size: 1.4em; font-weight: 850; cursor: pointer; transition: transform var(--transition), border-color var(--transition); }
+.cantidad-control button:hover { transform: scale(1.06); border-color: var(--accent); }
+.cantidad-control input { width: 84px; height: 46px; text-align: center; font-size: 1.15em; font-weight: 800; border-radius: 13px; border: 1px solid var(--border); background: var(--surface-raised); color: var(--text); }
+.cart-content h2 { clear: both; }
+.cart-items { display: flex; flex-direction: column; gap: 9px; margin: 10px 0 14px; }
+.cart-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-raised); animation: textRise .25s both; }
+.cart-item-info { flex: 1; min-width: 0; }
+.cart-item-info strong { display: block; font-size: .95em; overflow-wrap: anywhere; }
+.cart-item-info small { color: var(--text-muted); }
+.cart-item-qty { display: flex; align-items: center; gap: 6px; }
+.cart-item-qty button { min-width: 32px; height: 32px; padding: 0 7px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 800; cursor: pointer; }
+.cart-item-qty button:hover { border-color: var(--accent); }
+.cart-item-qty span { min-width: 22px; text-align: center; font-weight: 800; }
+.cart-total-row, .checkout-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px dashed var(--border); margin: 0; font-size: 1.05em; }
+.cart-actions { display: flex; flex-direction: column; gap: 8px; }
+.cart-hint { font-size: .78em; color: var(--text-muted); text-align: center; margin: 12px 0 0; }
+.checkout-content { max-width: 560px; }
+.checkout-content h2 { clear: both; margin-bottom: 16px; }
+.checkout-section { padding: 14px; border: 1px solid var(--border); border-radius: 16px; margin: 12px 0; background: var(--surface-raised); animation: textRise .35s both; }
+.checkout-section h3 { margin: 0 0 10px; font-size: 1em; }
+.checkout-items { display: grid; gap: 5px; }
+.checkout-item-line { margin: 0; padding: 5px 0; font-size: .9em; border-bottom: 1px solid var(--border); }
+.checkout-grand-total { color: var(--accent); font-size: 1.14em; font-weight: 900; }
+.checkout-section > label { display: grid; gap: 5px; margin: 10px 0; font-weight: 700; font-size: .9em; }
+.checkout-section input:not([type="radio"]), .checkout-section select, .checkout-section textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 11px; color: var(--text); background: var(--surface); outline: none; }
+.checkout-section input:focus, .checkout-section select:focus, .checkout-section textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.checkout-section textarea { resize: vertical; }
+.payment-options { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 8px 0 12px; }
+.payment-options label { display: flex; align-items: center; gap: 7px; font-weight: 700; }
+.payment-options input { accent-color: var(--accent); width: 18px; height: 18px; }
+.shipping-policy p { margin: 0; color: var(--text-muted); font-size: .88em; }
+.checkout-error { color: #a02620; background: #fff0ee; border-radius: 10px; padding: 10px 12px; font-weight: 700; }
+body.dark .checkout-error { color: #ffb0a9; background: #401f1c; }
+body.sun .producto { border-width: 2px; border-color: var(--accent); }
+body.sun .precio { font-size: 1.3em; }
+body.sun .estado-pill { border: 1px solid var(--accent); }
+body.sun .cart-bar { border: 2px solid #fff; }
+body.sun .top-bar { border-bottom: 2px solid var(--accent); }
+@media (max-width: 620px) {
+  .top-bar { padding: 8px 12px; }
+  .brand-logo { width: 34px; height: 34px; }
+  .theme-switcher button { width: 34px; height: 34px; }
+  .search-bar { margin: 16px 12px 12px; }
+  #categorias-nav { padding: 2px 12px 13px; gap: 7px; max-height: 98px; }
+  #categorias-nav.categories-expanded { max-height: 1200px; }
+  .category-chip, .category-toggle { padding: 7px 11px; font-size: .84em; }
+  #catalogo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; padding: 3px 12px 24px; }
+  .producto { border-radius: 17px; }
+  .img-wrap { aspect-ratio: 1 / 1; }
+  .producto h3 { margin: 11px 10px 5px; font-size: .91em; min-height: 2.45em; }
+  .desc { margin: 0 10px 7px; font-size: .78em; }
+  .precio { margin: auto 10px 10px; font-size: 1.08em; }
+  .estado-pill { margin: 0 10px 11px; font-size: .68em; padding: 4px 8px; }
+  .badge-destacado { top: 7px; left: 7px; font-size: .65em; padding: 4px 7px; }
+  .modal { padding: 10px; align-items: flex-end; }
+  .modal-content { max-height: 93dvh; border-radius: 22px 22px 15px 15px; padding: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
 
-  <!-- Open Graph para WhatsApp y redes -->
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="La Cuevita">
-  <meta property="og:title" content="La Cuevita — Tienda">
-  <meta property="og:description" content="Catálogo y pedidos en San Miguel, La Habana.">
-  <meta property="og:url" content="https://pkzll-010277.github.io/cuevita-catalogo/">
-  <meta property="og:image" content="https://pkzll-010277.github.io/cuevita-catalogo/icons/punto-de-venta-512.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://pkzll-010277.github.io/cuevita-catalogo/icons/punto-de-venta-512.png">
 
-  <meta name="apple-mobile-web-app-title" content="La Cuevita">
-  <meta name="application-name" content="La Cuevita">
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icons/punto-de-venta.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/punto-de-venta-192.png">
-  <link rel="apple-touch-icon" href="icons/punto-de-venta-192.png">
-  <link rel="stylesheet" href="css/styles.css">
-  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-  <style>
-    .header-actions{display:flex;align-items:center;gap:8px}
-    .cuevita-burger-btn{
-      width:42px;height:42px;border:1px solid rgba(255,255,255,.22);border-radius:10px;
-      background:rgba(255,255,255,.1);color:#fff;display:inline-flex;flex-direction:column;
-      justify-content:center;align-items:center;gap:5px;cursor:pointer
-    }
-    .cuevita-burger-btn span{width:20px;height:2px;background:#fff;border-radius:2px;display:block}
-    .cuevita-backdrop{
-      position:fixed;inset:0;background:rgba(16,24,40,.58);z-index:998
-    }
-    .cuevita-drawer{
-      position:fixed;top:0;right:0;height:100dvh;width:min(320px,86vw);background:var(--surface);color:var(--text);
-      z-index:999;padding:18px;display:flex;flex-direction:column;gap:16px;
-      box-shadow:-8px 0 28px rgba(0,0,0,.35);transform:translateX(100%);transition:transform .22s ease
-    }
-    .cuevita-drawer.open{transform:translateX(0)}
-    .cuevita-drawer-head{
-      display:flex;justify-content:space-between;align-items:center;
-      padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.12)
-    }
-    .cuevita-drawer-head small{display:block;color:var(--text-muted);font-size:12px}
-    .cuevita-close-btn{
-      width:36px;height:36px;border:0;border-radius:9px;background:rgba(255,255,255,.12);
-      color:#fff;font-size:16px;cursor:pointer
-    }
-    .cuevita-drawer-links{display:flex;flex-direction:column;gap:6px}
-    .cuevita-link{
-      color:var(--text);text-decoration:none;padding:11px 12px;border-radius:10px;
-      background:var(--surface-raised);font-weight:600;border:0;text-align:left;cursor:pointer;font-size:15px
-    }
-    .cuevita-link:hover{background:rgba(192,57,43,.85)}
-    .cuevita-drawer-actions{
-      margin-top:auto;display:flex;flex-direction:column;gap:8px;
-      padding-top:12px;border-top:1px solid rgba(255,255,255,.12)
-    }
-    .cuevita-action-btn{
-      border:0;border-radius:10px;padding:11px 14px;font:700 14px system-ui;
-      cursor:pointer;background:var(--accent);color:#fff
-    }
-    .cuevita-action-btn.secondary{background:var(--accent-soft);color:var(--text)}
-    .cuevita-drawer-status{margin:0;font-size:12px;color:var(--text-muted);min-height:16px}
-    .cuevita-qr-box{
-      display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center
-    }
-    .cuevita-qr-wrap{
-      background:#fff;padding:12px;border-radius:12px;display:inline-flex;min-width:244px;min-height:244px;
-      align-items:center;justify-content:center
-    }
-    .cuevita-qr-url{
-      font-size:12px;color:#888;word-break:break-all;margin:0
-    }
-  </style>
-</head>
-<body>  <a class="skip-link" href="#catalogo">Saltar al catálogo</a>
-  <header class="top-bar">
-    <div class="brand">
-      <img src="icons/punto-de-venta-192.png" alt="Logo de La Cuevita" class="brand-logo" onerror="this.style.display='none'">
-      <span class="brand-name">La Cuevita</span>
-    </div>
-    <div class="header-actions">
-      <div class="theme-switcher">
-        <button id="btn-claro" title="Modo claro" aria-label="Modo claro">☀️</button>
-        <button id="btn-oscuro" title="Modo oscuro" aria-label="Modo oscuro">🌙</button>
-        <button id="btn-sol" title="Modo sol" aria-label="Modo sol">🔆</button>
-      </div>
-      <button
-        type="button"
-        class="cuevita-burger-btn"
-        id="cuevitaBurgerBtn"
-        aria-label="Abrir menú"
-        aria-controls="cuevitaDrawer"
-        aria-expanded="false"
-      >
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-    </div>
-  </header>
+/* =========================================================
+   LA CUEVITA — REDISEÑO COMERCIAL
+   Mantiene la paleta cálida y los componentes existentes.
+   ========================================================= */
+:root {
+  --bg: #f5f0e8;
+  --surface: #fffdf9;
+  --surface-raised: #ffffff;
+  --text: #28221e;
+  --text-muted: #786e65;
+  --accent: #a94332;
+  --accent-dark: #843426;
+  --accent-soft: #f4e5dc;
+  --gold: #e9b957;
+  --border: #e8ddd1;
+  --shadow: 0 10px 30px rgba(55, 37, 24, .07);
+  --shadow-hover: 0 20px 42px rgba(55, 37, 24, .14);
+  --radius: 22px;
+}
+body.dark {
+  --bg: #171411; --surface: #211c18; --surface-raised: #2a231e;
+  --text: #f8efe6; --text-muted: #b9a99b; --accent: #e77a5d;
+  --accent-dark: #d96149; --accent-soft: #3e2923; --gold: #f5cc70;
+  --border: #3b3029;
+}
+body.sun {
+  --bg: #fffbea; --surface: #fffef5; --surface-raised: #ffffff;
+  --text: #211f12; --text-muted: #5f5b3d; --accent: #8c7600;
+  --accent-dark: #6e5d00; --accent-soft: #fff4b8; --gold: #f2d34e;
+  --border: #e6dca8; --shadow: 0 8px 24px rgba(70, 58, 0, .08);
+  --shadow-hover: 0 16px 34px rgba(70, 58, 0, .14);
+  --font-size: 16px; font-weight: 500;
+}
+.skip-link {
+  position: fixed; left: 12px; top: 8px; z-index: 2000;
+  transform: translateY(-160%); padding: 10px 14px; border-radius: 10px;
+  background: var(--text); color: var(--surface); font-weight: 800;
+}
+.skip-link:focus { transform: translateY(0); }
+.top-bar {
+  padding: 12px max(20px, calc((100vw - 1180px)/2));
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  border-bottom: 1px solid var(--border);
+}
+.brand { gap: 12px; }
+.brand-logo { width: 42px; height: 42px; border-radius: 14px; }
+.brand-name { font-size: 1.28em; letter-spacing: -.045em; }
+.theme-switcher button, .cuevita-burger-btn {
+  width: 40px; height: 40px; border-radius: 13px;
+  border: 1px solid var(--border); background: var(--surface-raised); color: var(--text);
+}
+.cuevita-burger-btn { border-color: var(--border); background: var(--surface-raised); }
+.cuevita-burger-btn span { background: var(--text); }
+.cuevita-drawer {
+  background: var(--surface) !important; color: var(--text) !important;
+  border-left: 1px solid var(--border);
+}
+.cuevita-drawer-head { border-bottom-color: var(--border); }
+.cuevita-drawer-head small, .cuevita-drawer-status { color: var(--text-muted) !important; }
+.cuevita-close-btn { background: var(--accent-soft); color: var(--text); }
+.cuevita-link { color: var(--text) !important; background: var(--surface-raised) !important; border: 1px solid var(--border); }
+.cuevita-link:hover { background: var(--accent-soft) !important; }
+.cuevita-action-btn { background: var(--accent) !important; color: #fff !important; }
+.cuevita-action-btn.secondary { background: var(--accent-soft) !important; color: var(--text) !important; }
 
-  <main>
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <span class="hero-kicker"><span class="hero-kicker-dot"></span> TU TIENDA CERCANA · SAN MIGUEL</span>
-        <h1 id="hero-title">Lo que necesitas,<br><em>más cerca de ti.</em></h1>
-        <p>Explora el catálogo, elige tus productos y prepara tu pedido en unos pocos pasos.</p>
-        <a class="hero-cta" href="#catalogo">Explorar productos <span aria-hidden="true">↘</span></a>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="hero-orbit hero-orbit-one"></div><div class="hero-orbit hero-orbit-two"></div>
-        <div class="hero-bag"><span class="bag-handle"></span><span class="bag-mark">LC</span><span class="bag-leaf">✳</span></div>
-        <span class="hero-spark hero-spark-one">✦</span><span class="hero-spark hero-spark-two">✳</span>
-        <span class="hero-sticker">CERCA<br>DE TI</span>
-      </div>
-      <div class="hero-foot"><span><b>01</b> Elige tus productos</span><span><b>02</b> Prepara tu pedido</span><span><b>03</b> Coordina la entrega</span></div>
-    </section>
-    <div class="catalog-intro"><div><span class="section-kicker">NUESTRO CATÁLOGO</span><h2>Descubre La Cuevita</h2><p>Encuentra lo que buscas de forma rápida y sencilla.</p></div><span class="catalog-note"><span class="catalog-note-dot"></span> Compra a tu ritmo</span></div>
-    <div class="search-bar">
-      <span class="search-icon">🔍</span>
-      <input id="buscador" type="search" placeholder="¿Qué estás buscando hoy?" autocomplete="off" aria-label="Buscar productos">
-    </div>
+main { width: min(1180px, 100%); padding: 0 22px 30px; }
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: 1.15fr .85fr; align-items: center;
+  min-height: 330px; margin: 28px 0 34px; padding: 42px 48px 70px;
+  border: 1px solid color-mix(in srgb, var(--accent) 16%, var(--border));
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 82% 45%, color-mix(in srgb, var(--gold) 35%, transparent), transparent 28%),
+    linear-gradient(115deg, var(--surface) 0%, color-mix(in srgb, var(--accent-soft) 58%, var(--surface)) 100%);
+  box-shadow: var(--shadow);
+}
+.hero-copy { position: relative; z-index: 2; max-width: 560px; }
+.hero-kicker, .section-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--accent); font-size: .72rem; font-weight: 900;
+  letter-spacing: .13em;
+}
+.hero-kicker-dot, .catalog-note-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #4c9a62;
+  box-shadow: 0 0 0 4px color-mix(in srgb, #4c9a62 14%, transparent);
+}
+.hero h1 {
+  margin: 16px 0 12px; max-width: 590px;
+  font-size: clamp(2.35rem, 5vw, 4.4rem); line-height: .99;
+  letter-spacing: -.065em; font-weight: 900;
+}
+.hero h1 em { color: var(--accent); font-style: normal; }
+.hero-copy > p { max-width: 430px; margin: 0; color: var(--text-muted); font-size: 1.02rem; line-height: 1.65; }
+.hero-cta {
+  display: inline-flex; align-items: center; gap: 22px; margin-top: 24px;
+  padding: 13px 18px; border-radius: 13px; background: var(--accent);
+  color: #fff; text-decoration: none; font-size: .92rem; font-weight: 850;
+  box-shadow: 0 9px 20px color-mix(in srgb, var(--accent) 24%, transparent);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+.hero-cta:hover { transform: translateY(-3px); box-shadow: 0 13px 26px color-mix(in srgb, var(--accent) 30%, transparent); }
+.hero-cta span { font-size: 1.25rem; }
+.hero-art { position: relative; min-height: 225px; display: grid; place-items: center; }
+.hero-orbit { position: absolute; border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); border-radius: 50%; transform: rotate(-24deg); }
+.hero-orbit-one { width: 270px; height: 190px; }
+.hero-orbit-two { width: 220px; height: 270px; transform: rotate(36deg); }
+.hero-bag {
+  position: relative; display: grid; place-items: center; width: 142px; height: 155px;
+  border-radius: 17px 17px 27px 27px; color: #fff;
+  background: linear-gradient(145deg, var(--accent), var(--accent-dark));
+  box-shadow: 0 24px 38px color-mix(in srgb, var(--accent) 28%, transparent);
+  transform: rotate(-7deg);
+}
+.bag-handle { position: absolute; width: 66px; height: 42px; top: -29px; border: 8px solid var(--accent); border-bottom: 0; border-radius: 38px 38px 0 0; }
+.bag-mark { font-size: 2.55rem; font-weight: 950; letter-spacing: -.12em; }
+.bag-leaf { position: absolute; right: 17px; bottom: 13px; font-size: 1.4rem; color: #f5d78d; }
+.hero-spark { position: absolute; color: var(--gold); font-size: 2rem; }
+.hero-spark-one { top: 20px; right: 18%; }
+.hero-spark-two { bottom: 18px; left: 15%; font-size: 1.45rem; }
+.hero-sticker {
+  position: absolute; right: 7%; bottom: 18px; padding: 11px 13px;
+  border: 2px solid var(--surface); border-radius: 50%;
+  background: var(--gold); color: #342819; font-size: .65rem;
+  font-weight: 950; line-height: 1.05; text-align: center; transform: rotate(10deg);
+  box-shadow: 0 5px 15px rgba(0,0,0,.12);
+}
+.hero-foot {
+  position: absolute; left: 48px; right: 48px; bottom: 20px;
+  display: flex; flex-wrap: wrap; gap: 10px 26px;
+  color: var(--text-muted); font-size: .76rem; font-weight: 650;
+}
+.hero-foot b { color: var(--accent); margin-right: 5px; }
+.catalog-intro {
+  display: flex; justify-content: space-between; align-items: end; gap: 20px;
+  margin: 0 2px 17px;
+}
+.catalog-intro h2 { margin: 5px 0 3px; font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.045em; }
+.catalog-intro p { margin: 0; color: var(--text-muted); font-size: .9rem; }
+.catalog-note {
+  display: inline-flex; align-items: center; gap: 9px; padding: 9px 13px;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+  color: var(--text-muted); font-size: .78rem; font-weight: 750; white-space: nowrap;
+}
+.search-bar { margin: 0 0 15px; }
+#buscador {
+  padding: 15px 20px 15px 49px; border-radius: 15px;
+  box-shadow: 0 4px 16px rgba(50,35,24,.035);
+}
+#categorias-nav {
+  padding: 3px 0 18px; gap: 9px; max-height: 110px;
+}
+.category-chip, .category-toggle { padding: 9px 16px; font-size: .86rem; }
+#catalogo {
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 19px; padding: 2px 0 30px;
+}
+.producto {
+  border-radius: 20px; box-shadow: 0 5px 18px rgba(55,37,24,.055);
+  animation-duration: .35s;
+}
+.producto:hover { transform: translateY(-5px); }
+.img-wrap { aspect-ratio: 1.15 / 1; background: color-mix(in srgb, var(--accent-soft) 70%, var(--surface)); }
+.img-wrap img {
+  object-fit: contain;
+  object-position: center;
+  padding: 10px;
+  mix-blend-mode: multiply;
+  transition: transform .45s ease, filter var(--transition);
+}
+/* Encuadre automático según la proporción real de la imagen. */
+.img-wrap.imagen-vertical img { width: 86%; padding: 8px 4px; }
+.img-wrap.imagen-horizontal img { width: 100%; padding: 12px 8px; }
+.img-wrap.imagen-cuadrada img { width: 100%; padding: 10px; }
+/* Ajustes manuales opcionales definidos en la columna "encuadre" del CSV. */
+.img-wrap.encuadre-cover img { width: 100%; padding: 0; object-fit: cover !important; }
+.img-wrap.encuadre-contain img { width: 100%; padding: 10px; object-fit: contain !important; }
+body.dark .img-wrap img { mix-blend-mode: normal; }
+.producto h3 { margin-top: 15px; font-size: 1.02rem; }
+.precio { font-size: 1.3rem; }
+.estado-pill { margin-bottom: 15px; }
+.cart-bar {
+  width: min(690px, calc(100% - 32px)); border-radius: 18px;
+  padding: 13px 16px 13px 20px; box-shadow: 0 16px 38px rgba(0,0,0,.22);
+}
+.modal-content { border-radius: 25px; }
+.detalle-cta { border-radius: 14px; }
+.checkout-section { border-radius: 17px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 72%, white);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  main { padding: 0 16px 24px; }
+  .hero { grid-template-columns: 1fr .58fr; min-height: 295px; padding: 30px 28px 72px; margin: 18px 0 27px; border-radius: 24px; }
+  .hero-art { min-height: 190px; transform: scale(.82); }
+  .hero-foot { left: 28px; right: 28px; gap: 7px 17px; font-size: .7rem; }
+  .hero h1 { font-size: clamp(2.1rem, 6vw, 3.3rem); }
+  #catalogo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+}
+@media (max-width: 520px) {
+  .top-bar { padding: 8px 12px; }
+  .brand-logo { width: 36px; height: 36px; }
+  .brand-name { font-size: 1.12rem; }
+  .theme-switcher { gap: 4px; }
+  .theme-switcher button { width: 33px; height: 33px; border-radius: 10px; font-size: .9rem; }
+  .cuevita-burger-btn { width: 36px; height: 36px; border-radius: 10px; }
+  main { padding: 0 13px 22px; }
+  .hero { display: block; min-height: 0; padding: 27px 23px 76px; margin: 14px 0 24px; }
+  .hero-copy { max-width: 100%; }
+  .hero-kicker { font-size: .62rem; letter-spacing: .1em; }
+  .hero h1 { max-width: 340px; margin: 13px 0 9px; font-size: clamp(2.25rem, 10vw, 3.25rem); }
+  .hero-copy > p { max-width: 310px; font-size: .9rem; }
+  .hero-cta { margin-top: 18px; padding: 11px 14px; font-size: .84rem; }
+  .hero-art { position: absolute; width: 125px; min-height: 145px; right: -7px; top: 50px; opacity: .22; transform: scale(.82); pointer-events: none; }
+  .hero-sticker, .hero-spark-two { display: none; }
+  .hero-foot { left: 22px; right: 18px; bottom: 17px; gap: 5px 13px; font-size: .62rem; }
+  .catalog-intro { align-items: start; margin: 0 1px 13px; }
+  .catalog-intro h2 { font-size: 1.45rem; }
+  .catalog-intro p { max-width: 240px; font-size: .8rem; }
+  .catalog-note { display: none; }
+  .search-bar { margin: 0 0 12px; }
+  #buscador { padding: 13px 15px 13px 43px; border-radius: 13px; }
+  #categorias-nav { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; max-height: none; padding: 2px 0 13px; margin-right: -13px; scrollbar-width: none; }
+  #categorias-nav::-webkit-scrollbar { display: none; }
+  .category-chip, .category-toggle { flex: 0 0 auto; padding: 8px 13px; font-size: .8rem; }
+  #categorias-nav.categories-expanded { flex-wrap: wrap; overflow: visible; max-height: 1000px; }
+  #catalogo { gap: 10px; padding-bottom: 25px; }
+  .producto { border-radius: 16px; }
+  .img-wrap { aspect-ratio: 1 / 1; }
+  .img-wrap img { padding: 7px; }
+  .producto h3 { margin: 10px 10px 5px; font-size: .88rem; }
+  .desc { margin: 0 10px 6px; font-size: .75rem; }
+  .precio { margin: auto 10px 9px; font-size: 1.06rem; }
+  .estado-pill { margin: 0 10px 10px; font-size: .65rem; }
+  .cart-bar { left: 10px; right: 10px; bottom: calc(9px + env(safe-area-inset-bottom)); width: auto; padding: 10px 12px; border-radius: 15px; }
+  .cart-bar-info { font-size: .8rem; }
+  .cart-bar-btn { padding: 9px 12px; font-size: .82rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-cta, .producto, .cart-bar { animation: none !important; transition: none !important; }
+}
 
-    <nav id="categorias-nav" aria-label="Categorías"></nav>
+/* Identidad visual compartida: logo de La Cuevita */
+.cuevita-drawer-brand { display:flex; align-items:center; gap:10px; min-width:0; }
+.drawer-brand-logo { width:42px; height:42px; object-fit:contain; border-radius:12px; background:var(--surface-raised); }
 
-    <div id="loading" class="loading">Cargando catálogo...</div>
+/* Modal de producto: imagen a sangre, navegación superior y precio destacado */
+#producto-modal {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  padding: 0;
+  align-items: stretch;
+  justify-content: stretch;
+  overflow: hidden;
+  background: var(--surface);
+  backdrop-filter: none;
+}
+#producto-modal .modal-content {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 max(16px, env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--surface);
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+/* La imagen comienza en el borde superior del área visible de la página. */
+#producto-modal .detalle-img-wrap {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: 100%;
+  height: min(66dvh, 680px);
+  min-height: 260px;
+  margin: 0 0 18px;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--surface-raised, var(--accent-soft));
+}
+#producto-modal .detalle-img-wrap img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: max(8px, env(safe-area-inset-top)) 8px 8px;
+}
+/* Botón volver: esquina superior izquierda, superpuesto a la imagen. */
+#producto-modal .modal-close {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 14px;
+  right: auto;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0 0 4px;
+  float: none;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 50%;
+  background: rgba(25,20,18,.72);
+  color: #fff;
+  font-size: 0;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+#producto-modal .modal-close::before {
+  content: '‹';
+  display: block;
+  font-family: Arial, sans-serif;
+  font-size: 42px;
+  font-weight: 300;
+  line-height: 36px;
+  transform: translate(-1px, -1px);
+}
+#producto-modal .modal-close:hover {
+  transform: none;
+  background: rgba(25,20,18,.9);
+  color: #fff;
+}
+#producto-modal #detalle-nombre,
+#producto-modal .detalle-precio,
+#producto-modal .detalle-total,
+#producto-modal .detalle-desc,
+#producto-modal .detalle-estado,
+#producto-modal .cantidad-control,
+#producto-modal #btn-add-cart {
+  flex-shrink: 0;
+  margin-left: clamp(16px, 4vw, 28px);
+  margin-right: clamp(16px, 4vw, 28px);
+}
+#producto-modal #detalle-nombre {
+  margin-top: 0;
+  margin-bottom: 8px;
+  font-size: clamp(1.35rem, 5vw, 1.8rem);
+  line-height: 1.18;
+}
+#producto-modal .detalle-precio {
+  margin-top: 0;
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: clamp(1.05rem, 3.8vw, 1.25rem);
+  font-weight: 600;
+}
+#producto-modal .detalle-total {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  width: fit-content;
+  margin-top: 2px;
+  margin-bottom: 16px;
+  padding: 10px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 13px;
+  background: var(--accent-soft);
+  color: var(--accent-dark, var(--accent));
+  font-size: clamp(1.25rem, 5vw, 1.55rem);
+  font-weight: 950;
+  letter-spacing: -.025em;
+  line-height: 1.15;
+}
+body.dark #producto-modal .detalle-total {
+  color: var(--accent);
+}
+#producto-modal .detalle-desc {
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+#producto-modal .detalle-estado {
+  align-self: flex-start;
+  margin-top: 0;
+  margin-bottom: 18px;
+}
+#producto-modal .cantidad-control {
+  justify-content: center;
+  margin-top: 0;
+  margin-bottom: 18px;
+}
+#producto-modal #btn-add-cart {
+  width: auto;
+  min-height: 58px;
+  margin-top: auto;
+  margin-bottom: 0;
+  border-radius: 16px;
+}
+@media (min-width: 760px) {
+  #producto-modal .modal-content {
+    align-items: center;
+  }
+  #producto-modal .detalle-img-wrap {
+    height: min(62dvh, 650px);
+  }
+  #producto-modal #detalle-nombre,
+  #producto-modal .detalle-precio,
+  #producto-modal .detalle-total,
+  #producto-modal .detalle-desc,
+  #producto-modal .detalle-estado,
+  #producto-modal .cantidad-control,
+  #producto-modal #btn-add-cart {
+    width: min(calc(100% - 48px), 720px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+@media (max-height: 650px) {
+  #producto-modal .detalle-img-wrap {
+    height: 54dvh;
+    min-height: 190px;
+  }
+}
+@media (max-width: 620px) {
+  #producto-modal .detalle-img-wrap {
+    height: 64dvh;
+    min-height: 230px;
+    margin-bottom: 16px;
+  }
+  #producto-modal .modal-close {
+    top: max(10px, env(safe-area-inset-top));
+    left: 12px;
+    width: 42px;
+    height: 42px;
+  }
+}
+@media (max-height: 560px) {
+  #producto-modal .detalle-img-wrap {
+    height: 48dvh;
+    min-height: 150px;
+  }
+}
 
-    <section id="catalogo"></section>
-  </main>
 
-  <!-- Barra flotante del carrito -->
-  <div id="cart-bar" class="cart-bar hidden">
-    <div class="cart-bar-info">
-      <span id="cart-count">0</span> productos — <strong id="cart-total">$0</strong>
-    </div>
-    <button id="btn-ver-carrito" class="cart-bar-btn">Ver pedido 🛒</button>
-  </div>
+/* v13 — protección de diseño adaptable en móviles, tablets y escritorio */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+img, video, canvas, svg {
+  max-width: 100%;
+}
+button, input, select, textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+#catalogo, main, .top-bar, .cuevita-drawer, .modal-content {
+  min-width: 0;
+}
+#producto-modal {
+  padding: 0;
+  align-items: stretch;
+  justify-content: stretch;
+  overflow: hidden;
+}
+#producto-modal .modal-content {
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding:
+    max(12px, env(safe-area-inset-top))
+    clamp(12px, 3.5vw, 30px)
+    max(16px, env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+#producto-modal .detalle-img-wrap {
+  width: 100%;
+  height: min(58dvh, 680px);
+  min-height: clamp(180px, 34dvh, 360px);
+  margin: 0 0 18px;
+  border-radius: clamp(0px, 2vw, 18px);
+}
+#producto-modal .detalle-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: clamp(0px, 1vw, 10px);
+}
+#producto-modal .modal-close {
+  position: sticky;
+  top: 0;
+  left: 0;
+  float: none;
+  margin: 0 0 -42px 0;
+  z-index: 5;
+}
+@media (max-width: 420px) {
+  #producto-modal .modal-content {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  #producto-modal .detalle-img-wrap {
+    height: min(54dvh, 520px);
+    min-height: 190px;
+  }
+  #producto-modal .cantidad-control {
+    gap: 8px;
+  }
+  #producto-modal #btn-add-cart {
+    min-height: 52px;
+    white-space: normal;
+  }
+}
+@media (max-height: 620px) {
+  #producto-modal .detalle-img-wrap {
+    height: 43dvh;
+    min-height: 145px;
+  }
+  #producto-modal .detalle-estado,
+  #producto-modal .cantidad-control {
+    margin-bottom: 10px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #producto-modal .detalle-img-wrap {
+    height: 38dvh;
+    min-height: 120px;
+  }
+}
 
-  <!-- Modal de detalle / cantidad -->
-  <div id="producto-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-content producto-detalle">
-      <button class="modal-close" id="modal-close" aria-label="Volver al catálogo">←</button>
-      <div class="detalle-img-wrap">
-        <img id="detalle-img" src="" alt="" loading="lazy">
-      </div>
-      <h2 id="detalle-nombre"></h2>
-      <p id="detalle-precio" class="detalle-precio"></p>
-      <p id="detalle-total" class="detalle-total">Total: $0 CUP</p>
-      <p id="detalle-desc" class="detalle-desc"></p>
-      <p id="detalle-estado" class="detalle-estado"></p>
 
-      <div class="cantidad-control">
-        <button id="qty-minus" aria-label="Restar">−</button>
-        <input id="qty-input" type="number" min="1" value="1" inputmode="numeric">
-        <button id="qty-plus" aria-label="Sumar">+</button>
-      </div>
-
-      <button id="btn-add-cart" class="detalle-cta">Agregar al pedido 🛒</button>
-    </div>
-  </div>
-
-  <!-- Modal del carrito -->
-  <div id="cart-modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-content cart-content">
-      <button class="modal-close" id="cart-close" aria-label="Cerrar">✕</button>
-      <h2>Tu pedido</h2>
-      <div id="cart-items" class="cart-items"></div>
-
-      <div class="cart-total-row">
-        <span>Total estimado:</span>
-        <strong id="cart-modal-total">$0</strong>
-      </div>
-
-      <div class="cart-actions">
-        <button id="btn-seguir-comprando" class="detalle-cta secondary">← Seguir comprando</button>
-        <button id="btn-enviar-wa" class="detalle-cta">Completar pedido por WhatsApp 💬</button>
-        <button id="btn-enviar-sms" class="detalle-cta secondary">Enviar por SMS ✉️</button>
-      </div>
-      <p class="cart-hint">Tus productos quedan guardados en este móvil aunque no tengas internet.</p>
-    </div>
-  </div>
-
-  <!-- Confirmación del pedido antes de abrir WhatsApp -->
-  <div id="checkout-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
-    <div class="modal-content checkout-content">
-      <button class="modal-close" id="checkout-close" aria-label="Cerrar">✕</button>
-      <h2 id="checkout-title">Finalizar pedido</h2>
-      <section class="checkout-section">
-        <h3>1. Resumen del pedido</h3>
-        <div id="checkout-items" class="checkout-items"></div>
-        <p class="checkout-row"><span>Subtotal</span><strong id="checkout-subtotal">$0 CUP</strong></p>
-        <p class="checkout-row"><span>Envío</span><strong id="checkout-shipping">—</strong></p>
-        <p class="checkout-row checkout-grand-total"><span>Total</span><strong id="checkout-total">—</strong></p>
-      </section>
-      <section class="checkout-section">
-        <h3>2. ¿Cómo deseas recibir tu pedido?</h3>
-        <div class="delivery-options">
-          <label class="delivery-option"><input type="radio" name="checkout-delivery" value="Mensajería" checked><span class="delivery-icon">🚚</span><span><strong>Mensajería</strong><small>Recibir en una dirección indicada.</small></span></label>
-          <label class="delivery-option"><input type="radio" name="checkout-delivery" value="Recoger en el local"><span class="delivery-icon">🏬</span><span><strong>Recoger en el local</strong><small>Pasar personalmente a buscar la mercancía.</small></span></label>
-        </div>
-        <div id="delivery-address-fields">
-          <label>Municipio
-            <select id="checkout-municipality" required>
-              <option value="">Selecciona el municipio</option>
-              <option value="Habana Vieja">Habana Vieja</option>
-              <option value="Otro municipio">Otro municipio</option>
-            </select>
-          </label>
-          <label>Dirección de entrega<textarea id="checkout-address" rows="2" autocomplete="street-address" required></textarea></label>
-        </div>
-      </section>
-      <section class="checkout-section">
-        <h3>3. Datos del cliente</h3>
-        <label>Nombre completo<input id="checkout-name" autocomplete="name" required></label>
-        <label>Teléfono<input id="checkout-phone" type="tel" autocomplete="tel" required></label>
-      </section>
-      <section class="checkout-section shipping-policy">
-        <h3>Información de entrega</h3>
-        <p>Si eliges mensajería, el coste se coordinará y confirmará antes de completar la entrega. Si eliges recoger en el local, no se añade coste de envío.</p>
-      </section>
-      <p id="checkout-error" class="checkout-error" role="alert" hidden></p>
-      <button id="checkout-confirm" class="detalle-cta">Confirmar y abrir WhatsApp</button>
-    </div>
-  </div>
-
-  <!-- Modal del código QR -->
-  <div id="qr-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Código QR de La Cuevita">
-    <div class="modal-content cuevita-qr-box">
-      <button class="modal-close" id="qr-close" aria-label="Cerrar">✕</button>
-      <h2>Comparte La Cuevita</h2>
-      <div class="cuevita-qr-wrap">
-        <canvas id="cuevitaQrCanvas"></canvas>
-        <img id="cuevitaQrImg" alt="QR de La Cuevita" width="220" height="220" style="display:none;border-radius:8px;">
-      </div>
-      <p class="cuevita-qr-url">https://pkzll-010277.github.io/cuevita-catalogo/</p>
-      <button type="button" id="btn-download-qr" class="detalle-cta">Descargar QR ⬇️</button>
-    </div>
-  </div>
-
-  <!-- Menú hamburguesa (drawer) -->
-  <div class="cuevita-backdrop" id="cuevitaBackdrop" hidden></div>
-  <nav class="cuevita-drawer" id="cuevitaDrawer" aria-label="Menú principal" hidden>
-    <div class="cuevita-drawer-head">
-      <div class="cuevita-drawer-brand">
-        <img src="icons/punto-de-venta-192.png" alt="" class="drawer-brand-logo">
-        <div>
-        <strong>La Cuevita</strong>
-        <small>San Miguel, La Habana</small>
-        </div>
-      </div>
-      <button type="button" class="cuevita-close-btn" id="cuevitaCloseBtn" aria-label="Cerrar menú">✕</button>
-    </div>
-
-    <div class="cuevita-drawer-links">
-      <a href="#catalogo" class="cuevita-link">Ver catálogo</a>
-      <a href="#categorias-nav" class="cuevita-link">Categorías</a>
-      <button type="button" class="cuevita-link" id="cuevitaBuscarBtn">Buscar producto</button>
-      <button type="button" class="cuevita-link" id="cuevitaPedidoBtn">Mi pedido 🛒</button>
-      <button type="button" class="cuevita-link" id="cuevitaQrBtn">Ver código QR 📱</button>
-    </div>
-
-    <div class="cuevita-drawer-actions">
-      <button type="button" class="cuevita-action-btn" id="cuevitaNotifyBtn">🔔 Activar avisos</button>
-      <button type="button" class="cuevita-action-btn secondary" id="cuevitaInstallBtn" hidden>📲 Instalar app</button>
-      <p class="cuevita-drawer-status" id="cuevitaDrawerStatus"></p>
-    </div>
-  </nav>
-
-  <script>
-    // Registro y actualización segura del Service Worker de La Cuevita.
-    if ('serviceWorker' in navigator) {
-      let recargaEnCurso = false;
-      let comprobacionEnCurso = false;
-      let ultimaComprobacion = 0;
-      const INTERVALO = 5 * 60 * 1000;
-
-      async function comprobarActualizacion(forzar = false) {
-        if (comprobacionEnCurso) return;
-        if (!navigator.onLine) return;
-        if (!forzar && Date.now() - ultimaComprobacion < INTERVALO) return;
-        comprobacionEnCurso = true;
-        ultimaComprobacion = Date.now();
-        try {
-          const registro = await navigator.serviceWorker.getRegistration(
-            new URL('./', location.href).pathname
-          );
-          if (registro) {
-            await registro.update();
-            if (registro.waiting && navigator.serviceWorker.controller) {
-              registro.waiting.postMessage({ type: 'SKIP_WAITING' });
-            }
-          }
-        } catch (error) {
-          console.info('[Cuevita] Actualización pendiente de conexión:', error);
-        } finally {
-          comprobacionEnCurso = false;
-        }
-      }
-
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (recargaEnCurso) return;
-        recargaEnCurso = true;
-        window.location.reload();
-      });
-
-      navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
-        .then((registro) => {
-          if (registro.waiting && navigator.serviceWorker.controller) {
-            registro.waiting.postMessage({ type: 'SKIP_WAITING' });
-          }
-          comprobarActualizacion(true);
-          registro.addEventListener('updatefound', () => {
-            const nuevo = registro.installing;
-            if (!nuevo) return;
-            nuevo.addEventListener('statechange', () => {
-              if (nuevo.state === 'installed' && navigator.serviceWorker.controller) {
-                nuevo.postMessage({ type: 'SKIP_WAITING' });
-              }
-            });
-          });
-        })
-        .catch((error) => console.warn('[Cuevita] No se pudo registrar el Service Worker:', error));
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') comprobarActualizacion(true);
-      });
-      window.addEventListener('pageshow', () => comprobarActualizacion(true));
-      window.addEventListener('online', () => comprobarActualizacion(true));
-      setInterval(() => {
-        if (document.visibilityState === 'visible') comprobarActualizacion();
-      }, INTERVALO);
-    }
-  </script>
-  <script src="js/app.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" defer></script>
-
-  <!-- OneSignal -->
-  <script>
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
-    OneSignalDeferred.push(async function(OneSignal) {
-      try {
-        await OneSignal.init({
-          appId: "f1af1942-8c68-4da3-8430-625bba7d6fb1",
-          serviceWorkerPath: "./push/onesignal/OneSignalSDKWorker.js",
-          serviceWorkerParam: { scope: new URL("./push/onesignal/", location.href).pathname }
-        });
-      } catch (err) {
-        console.warn('OneSignal no se pudo inicializar:', err);
-      }
-    });
-  </script>
-
-  <!-- Lógica del menú hamburguesa y QR -->
-  <script>
-    (() => {
-      const burgerBtn = document.getElementById('cuevitaBurgerBtn');
-      const closeBtn = document.getElementById('cuevitaCloseBtn');
-      const backdrop = document.getElementById('cuevitaBackdrop');
-      const drawer = document.getElementById('cuevitaDrawer');
-      const buscarBtn = document.getElementById('cuevitaBuscarBtn');
-      const pedidoBtn = document.getElementById('cuevitaPedidoBtn');
-      const qrBtn = document.getElementById('cuevitaQrBtn');
-      const qrModal = document.getElementById('qr-modal');
-      const qrClose = document.getElementById('qr-close');
-      const qrCanvas = document.getElementById('cuevitaQrCanvas');
-      const qrImg = document.getElementById('cuevitaQrImg');
-      const qrDownloadBtn = document.getElementById('btn-download-qr');
-      const notifyBtn = document.getElementById('cuevitaNotifyBtn');
-      const installBtn = document.getElementById('cuevitaInstallBtn');
-      const statusEl = document.getElementById('cuevitaDrawerStatus');
-      const storeUrl = 'https://pkzll-010277.github.io/cuevita-catalogo/';
-      const fallbackQrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=' + encodeURIComponent(storeUrl);
-      let deferredPrompt = null;
-      let qrGenerated = false;
-
-      if (!burgerBtn || !drawer || !backdrop) return;
-
-      function openDrawer(){
-        backdrop.hidden = false;
-        drawer.hidden = false;
-        requestAnimationFrame(() => drawer.classList.add('open'));
-        burgerBtn.setAttribute('aria-expanded', 'true');
-      }
-
-      function closeDrawer(){
-        drawer.classList.remove('open');
-        burgerBtn.setAttribute('aria-expanded', 'false');
-        setTimeout(() => {
-          if (!drawer.classList.contains('open')) {
-            drawer.hidden = true;
-            backdrop.hidden = true;
-          }
-        }, 220);
-      }
-
-      function showFallbackQr() {
-        if (!qrImg) return;
-        if (qrCanvas) qrCanvas.style.display = 'none';
-        qrImg.src = fallbackQrUrl;
-        qrImg.style.display = 'block';
-        qrGenerated = true;
-      }
-
-      function renderQr() {
-        if (!qrCanvas) return;
-        if (!window.QRCode) {
-          showFallbackQr();
-          return;
-        }
-        window.QRCode.toCanvas(qrCanvas, storeUrl, { width: 220, margin: 1 }, (err) => {
-          if (err) {
-            showFallbackQr();
-          } else {
-            qrCanvas.style.display = 'block';
-            if (qrImg) qrImg.style.display = 'none';
-            qrGenerated = true;
-          }
-        });
-      }
-
-      function openQrModal() {
-        closeDrawer();
-        qrModal?.classList.remove('hidden');
-        if (!qrGenerated) {
-          renderQr();
-        }
-      }
-
-      burgerBtn.addEventListener('click', openDrawer);
-      closeBtn?.addEventListener('click', closeDrawer);
-      backdrop.addEventListener('click', closeDrawer);
-      drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', closeDrawer));
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          if (qrModal && !qrModal.classList.contains('hidden')) {
-            qrModal.classList.add('hidden');
-          } else if (!drawer.hidden) {
-            closeDrawer();
-          }
-        }
-      });
-
-      buscarBtn?.addEventListener('click', () => {
-        closeDrawer();
-        const input = document.getElementById('buscador');
-        input?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        setTimeout(() => input?.focus(), 250);
-      });
-
-      pedidoBtn?.addEventListener('click', () => {
-        closeDrawer();
-        const cartBtn = document.getElementById('btn-ver-carrito');
-        const cartModal = document.getElementById('cart-modal');
-        if (cartBtn && !cartBtn.closest('.hidden')) {
-          cartBtn.click();
-        } else if (cartModal) {
-          cartModal.classList.remove('hidden');
-        }
-      });
-
-      qrBtn?.addEventListener('click', openQrModal);
-      qrClose?.addEventListener('click', () => qrModal?.classList.add('hidden'));
-      qrModal?.addEventListener('click', (e) => {
-        if (e.target === qrModal) qrModal.classList.add('hidden');
-      });
-
-      qrDownloadBtn?.addEventListener('click', () => {
-        if (qrCanvas && qrCanvas.style.display !== 'none' && qrGenerated) {
-          const a = document.createElement('a');
-          a.href = qrCanvas.toDataURL('image/png');
-          a.download = 'qr-la-cuevita.png';
-          a.click();
-          return;
-        }
-        if (qrImg && qrImg.src) {
-          window.open(qrImg.src, '_blank', 'noopener');
-        }
-      });
-
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        if (installBtn) installBtn.hidden = false;
-      });
-
-      installBtn?.addEventListener('click', async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        statusEl.textContent = outcome === 'accepted' ? 'App instalada.' : 'Instalación cancelada.';
-        deferredPrompt = null;
-        installBtn.hidden = true;
-      });
-
-      notifyBtn?.addEventListener('click', async () => {
-        statusEl.textContent = 'Revisando permisos...';
-        try {
-          if (!('Notification' in window)) {
-            statusEl.textContent = 'Este navegador no soporta notificaciones.';
-            return;
-          }
-          if (Notification.permission === 'denied') {
-            statusEl.textContent = 'Bloqueadas en Chrome. Actívalas en Configuración del sitio.';
-            return;
-          }
-
-          window.OneSignalDeferred = window.OneSignalDeferred || [];
-          window.OneSignalDeferred.push(async function(OneSignal) {
-            if (OneSignal?.Notifications?.requestPermission) {
-              await OneSignal.Notifications.requestPermission();
-            } else if (OneSignal?.Slidedown?.promptPush) {
-              await OneSignal.Slidedown.promptPush();
-            }
-            const optedIn = !!OneSignal?.User?.PushSubscription?.optedIn;
-            statusEl.textContent = optedIn
-              ? 'Avisos activos en este dispositivo.'
-              : 'Permiso solicitado. Revisa el aviso de Chrome.';
-          });
-
-          if (!window.OneSignal && Notification.permission !== 'granted') {
-            const perm = await Notification.requestPermission();
-            statusEl.textContent = perm === 'granted'
-              ? 'Permiso concedido.'
-              : 'Permiso no concedido.';
-          }
-        } catch (err) {
-          statusEl.textContent = 'Error: ' + err.message;
-        }
-      });
-    })();
-  </script>
-</body>
-</html>
+/* Ajustes de compra y jerarquía visual — La Cuevita */
+.cart-item { align-items: center; gap: 10px; }
+.cart-item-icon { flex: 0 0 42px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; background: var(--accent-soft); font-size: 1.45rem; }
+.cart-item-info { flex: 1 1 auto; }
+.cart-item-info strong { font-size: 1rem; line-height: 1.3; }
+.cart-item-price { display: block; margin-top: 4px; color: var(--accent-dark, var(--accent)); font-size: 1.05rem; font-weight: 850; line-height: 1.35; }
+.cart-total-row strong { color: var(--accent-dark, var(--accent)); font-size: clamp(1.25rem, 4.8vw, 1.55rem); font-weight: 950; }
+.cart-actions { gap: 9px; }
+.cart-actions .secondary { background: var(--surface-raised); color: var(--text); border: 1px solid var(--border); }
+.checkout-grand-total strong { font-size: clamp(1.2rem, 4.5vw, 1.5rem); }
+.delivery-options { display: grid; gap: 10px; margin: 10px 0 14px; }
+.delivery-option { display: flex; align-items: center; gap: 12px; padding: 13px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); cursor: pointer; }
+.delivery-option:has(input:checked) { border: 2px solid var(--accent); background: var(--accent-soft); padding: 12px; }
+.delivery-option input { width: 18px; height: 18px; accent-color: var(--accent); flex: 0 0 auto; }
+.delivery-icon { font-size: 1.6rem; line-height: 1; }
+.delivery-option strong, .delivery-option small { display: block; }
+.delivery-option small { margin-top: 3px; color: var(--text-muted); font-weight: 500; }
+#delivery-address-fields[hidden] { display: none !important; }
+#producto-modal .detalle-img-wrap { height: min(70dvh, 740px); min-height: 270px; margin-bottom: 10px; }
+#producto-modal .modal-close { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 14px; right: auto; margin: 0; float: none; background: rgba(30,25,23,.76); color: #fff; border: 1px solid rgba(255,255,255,.25); backdrop-filter: blur(8px); }
+#producto-modal #detalle-nombre { margin-top: 0; text-align: left; align-self: flex-start; }
+#producto-modal .detalle-precio { color: var(--accent-dark, var(--accent)); font-size: clamp(1.25rem, 4.8vw, 1.55rem); font-weight: 850; }
+#producto-modal .detalle-total { font-size: clamp(1.3rem, 5vw, 1.65rem); }
+@media (max-width: 520px) { .cart-item { flex-wrap: wrap; } .cart-item-qty { margin-left: auto; } .delivery-option { min-width: 0; } }
