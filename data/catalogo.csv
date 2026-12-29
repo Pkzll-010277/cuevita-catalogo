@@ -1,17 +1,16 @@
 id,categoria,nombre,precio,imagen_url,descripcion,agotado,stock,destacado
-32,Ropa y calzado,Mono azul,8000,https://i.postimg.cc/cLqk1wHC/modelomonoazul.png,,no,disponible,NO
-33,Ropa y calzado,Mono negro,7500,https://i.postimg.cc/T38N2gww/modelomononegro.png,,no,disponible,NO
-34,Ropa y calzado,Tenis Warior,5000,https://i.postimg.cc/Mpk3ZVTB/modelosteniswarior.png,,no,disponible,NO
-35,Ropa y calzado,Vestido amarillo,4500,https://i.postimg.cc/NjhCGmM9/modelovestidoa-arillo.png,,no,disponible,NO
-36,Ropa y calzado,Tenis Warior 2,5000,https://i.postimg.cc/rwSnDs0x/modseloteniswarior.png,,no,disponible,NO
+32,Ropa y calzado,Mono azul,4500,https://i.postimg.cc/kXrdgvJq/conjunto-pijama.jpg,conjunto de mujer azul (pijama),no,disponible,NO
+33,Ropa y calzado,Mono negro,5000,https://i.postimg.cc/rF6LwN87/CONJUNTO-DE-HOMBRE.jpg,conjunto de hombre,no,pocas,NO
+34,Ropa y calzado,Tenis Warior,0,https://i.postimg.cc/Mpk3ZVTB/modelosteniswarior.png,,no,disponible,NO
+35,Ropa y calzado,Vestido amarillo,0,https://i.postimg.cc/NjhCGmM9/modelovestidoa-arillo.png,,no,disponible,NO
+36,Ropa y calzado,Tenis Warior 2,0,https://i.postimg.cc/rwSnDs0x/modseloteniswarior.png,,no,disponible,NO
 37,Ropa y calzado,Capucha morada,0,https://i.postimg.cc/P5m3CJpM/muchachacapuchamorada.png,,no,disponible,NO
-38,Ropa y calzado,Pescador,6500,https://i.postimg.cc/wBgWLzL5/muchachapescador.png,,no,disponible,NO
-39,Ropa y calzado,Plaza tenis Warior,5000,https://i.postimg.cc/fbDHmsYM/muchachaplazateniswarior.png,calzado de mujer,no,disponible,NO
-40,Ropa y calzado,Short 4 puertas,4500,https://i.postimg.cc/Dz6xcNc7/muchachashort4puertas.png,,no,disponible,NO
-41,Ropa y calzado,4 puertas,8000,https://i.postimg.cc/9fbLBkBm/muchacho4puertas.png,,no,pocas,NO
-43,Ropa y calzado,Pitusa marca Acelan talla 34,7000,https://i.postimg.cc/g0sgK7Kv/pitusa-marca-acelan-talla-34-precio.jpg,,no,disponible,NO
+38,Ropa y calzado,Pescador,0,https://i.postimg.cc/wBgWLzL5/muchachapescador.png,,no,disponible,NO
+39,Ropa y calzado,Plaza tenis Warior,0,https://i.postimg.cc/fbDHmsYM/muchachaplazateniswarior.png,,no,disponible,NO
+40,Ropa y calzado,Short 4 puertas,0,https://i.postimg.cc/Dz6xcNc7/muchachashort4puertas.png,,no,disponible,NO
+41,Ropa y calzado,4 puertas,0,https://i.postimg.cc/9fbLBkBm/muchacho4puertas.png,,no,disponible,NO
+42,Ropa y calzado,Plaza tenis Warior 2,0,https://i.postimg.cc/fbC8vPvJ/muchachoplazateniswarior.png,,no,disponible,NO
+43,Ropa y calzado,Pitusa marca Acelan talla 34,0,https://i.postimg.cc/g0sgK7Kv/pitusa-marca-acelan-talla-34-precio.jpg,,no,disponible,NO
 44,Ropa y calzado,Tenis Warior 3,0,https://i.postimg.cc/bJv3VR6k/tenis-warior.png,,no,disponible,NO
-45,Ropa y calzado,conjunto mujer,6500,https://i.postimg.cc/htbckKjY/1798404803344.jpg,,no,disponible,NO
-46,Ropa y calzado,conjunto de mujer,4800,https://i.postimg.cc/TYbRcVvS/1798404973327.jpg,bleiser y pantalón,no,disponible,NO
-47,juguetes,Robot volador,6000,https://i.postimg.cc/52C66X3G/1798239497362.jpg,,no,disponible,NO
-48,juguetes,carro Stich,6000,https://i.postimg.cc/wjm771VZ/1798240790848.jpg,,no,disponible,NO
+45,juguetes,Robot volador,6500,https://i.postimg.cc/52C66X3G/1798239497362.jpg,robot volador con sensor,no,pocas,NO
+46,juguetes,carro stich,6000,https://i.postimg.cc/wjm771VZ/1798240790848.jpg,"carro con musica,varios tonos ,sensor de desplazamiento",no,pocas,NO
