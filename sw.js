@@ -1,5 +1,5 @@
 /* LA CUEVITA — caché offline y actualización en segundo plano */
-const CACHE_NAME = 'cuevita-shell-v9';
+const CACHE_NAME = 'cuevita-shell-v10';
 const CACHE_PREFIX = 'cuevita-';
 const IMAGE_CACHE = 'cuevita-images-v1';
 const MAX_CACHED_IMAGES = 80;
