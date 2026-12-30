@@ -266,7 +266,8 @@ body.sun {
 .cuevita-burger-btn span { background: var(--text); }
 /* Icono hamburguesa: contraste según el tema */
 body.sun .cuevita-burger-btn span {
-  background: #28221e;
+  background:  var(--surface) !important; color: var(--text) !important;
+  border-left: 1px solid var(--border);
 }
 
 body.dark .cuevita-burger-btn span {
