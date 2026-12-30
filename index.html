@@ -26,12 +26,28 @@
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     .header-actions{display:flex;align-items:center;gap:8px}
-    .cuevita-burger-btn{
-      width:42px;height:42px;border:1px solid rgba(255,255,255,.22);border-radius:10px;
-      background:rgba(255,255,255,.1);color:#fff;display:inline-flex;flex-direction:column;
-      justify-content:center;align-items:center;gap:5px;cursor:pointer
-    }
-    .cuevita-burger-btn span{width:20px;height:2px;background:#fff;border-radius:2px;display:block}
+   .cuevita-burger-btn {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-raised);
+  color: var(--text);
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.cuevita-burger-btn span {
+  width: 20px;
+  height: 2px;
+  background: var(--text);
+  border-radius: 2px;
+  display: block;
+}
     .cuevita-backdrop{
       position:fixed;inset:0;background:rgba(16,24,40,.58);z-index:998
     }
