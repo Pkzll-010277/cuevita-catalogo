@@ -1,7 +1,7 @@
 /* LA CUEVITA v13 — Service Worker offline-first con actualización segura */
 'use strict';
 
-const CACHE_NAME = 'cuevita-shell-v13';
+const CACHE_NAME = 'cuevita-shell-v14';
 const CACHE_PREFIX = 'cuevita-shell-';
 const IMAGE_CACHE = 'cuevita-images-v1';
 const CORE_ASSETS = [
