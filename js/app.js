@@ -3,6 +3,9 @@
 
 const $ = (id) => document.getElementById(id);
 const CSV_URL = 'data/catalogo.csv';
+const PROMOS_URL = 'data/promociones.json';
+const PROMOS_CACHE_KEY = 'cuevita_promociones_cache_v1';
+let promociones = [];
 const WHATSAPP_NUM = '5356382909';
 const SMS_NUM = '+5356382909';
 const CART_KEY = 'carrito_cuevita';
@@ -78,6 +81,24 @@ function parsePrice(value) {
   return Number.isFinite(n) && n >= 0 ? n : 0;
 }
 
+async function cargarPromociones(){
+  let raw='';
+  try{const r=await fetch(PROMOS_URL,{cache:'no-store'});if(r.ok)raw=await r.text();}catch(_){ }
+  if(!raw)raw=safeGet(PROMOS_CACHE_KEY,'[]');
+  try{const parsed=JSON.parse(raw||'[]');promociones=Array.isArray(parsed)?parsed.filter(p=>p&&p.activa):[];if(raw)safeSet(PROMOS_CACHE_KEY,raw);}catch(_){promociones=[];}
+}
+function crearBannerPromocion(p){
+  const banner=document.createElement('article');banner.className='cuevita-promo-banner';
+  const media=document.createElement('div');media.className='cuevita-promo-media';const img=document.createElement('img');img.src=p.imagen||'';img.alt=p.titulo||'Promoción';img.loading='lazy';media.append(img);
+  const content=document.createElement('div');content.className='cuevita-promo-content';const title=document.createElement('h3');title.textContent=p.titulo||'Promoción';content.append(title);
+  if(p.descripcion){const desc=document.createElement('p');desc.textContent=p.descripcion;content.append(desc);}
+  const btn=document.createElement('button');btn.type='button';btn.className='cuevita-promo-button';btn.textContent=p.textoBoton||'Ver más';btn.addEventListener('click',()=>{
+    if(p.tipoDestino==='url'&&/^https:\/\//i.test(p.destino||'')){window.location.href=p.destino;return;}
+    if(p.tipoDestino==='producto'){const prod=productos.find(x=>String(x.id)===String(p.destino));if(prod)abrirModalProducto(prod);return;}
+    if(p.destino){categoriaActiva=p.destino;renderizarCategorias();renderizarProductos();document.getElementById('categorias-nav')?.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  });content.append(btn);banner.append(media,content);return banner;
+}
+
 async function cargarCatalogo() {
   let text = '';
   try {
@@ -103,6 +124,7 @@ async function cargarCatalogo() {
   }
   productos.sort((a, b) => Number(String(b.destacado || '').toUpperCase() === 'SI') - Number(String(a.destacado || '').toUpperCase() === 'SI'));
   if ($('loading')) $('loading').hidden = true;
+  await cargarPromociones();
   renderizarCategorias();
   renderizarProductos();
   actualizarBarraCarrito();
@@ -187,6 +209,17 @@ function renderizarProductos() {
     card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     cont.append(card);
   });
+  // Los banners se insertan entre grupos de categorías cuando se muestra el catálogo completo.
+  if(categoriaActiva==='todas'&&!textoBusqueda&&promociones.length){
+    const active=promociones.slice().sort((a,b)=>Number(a.orden||0)-Number(b.orden||0));
+    active.forEach(p=>{
+      const banner=crearBannerPromocion(p);
+      if(!p.despuesDe||p.despuesDe==='inicio'){cont.prepend(banner);return;}
+      const cards=[...cont.querySelectorAll('.producto')];
+      const match=cards.find(card=>{const name=card.querySelector('h3')?.textContent;const prod=productos.find(x=>(x.nombre||'')===name);return prod&&(prod.categoria||'')===p.despuesDe;});
+      if(match){let last=match;for(const card of cards){const name=card.querySelector('h3')?.textContent;const prod=productos.find(x=>(x.nombre||'')===name);if(prod&&(prod.categoria||'')===p.despuesDe)last=card;}last.after(banner);}else cont.append(banner);
+    });
+  }
 }
 function fallbackLetter(parent, name) {
   const fallback = document.createElement('div'); fallback.className = 'sin-img-fallback';
