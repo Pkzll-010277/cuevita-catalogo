@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "id": "1798728252023",
+    "titulo": "nueva coleccion",
+    "descripcion": "juguetes",
+    "imagen": "https://i.postimg.cc/Mpk3ZVTB/modelosteniswarior.png",
+    "textoBoton": "Ver colección",
+    "despuesDe": "calzado",
+    "tipoDestino": "producto",
+    "destino": "juguetes",
+    "orden": 1,
+    "activa": true
+  }
+]
