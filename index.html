@@ -125,15 +125,39 @@
   <main>
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <span class="hero-kicker"><span class="hero-kicker-dot"></span> TU TIENDA CERCANA · </span>
+        <span class="hero-kicker"><span class="hero-kicker-dot"></span> TU TIENDA CERCANA</span>
         <h1 id="hero-title">Lo que necesitas,<br><em>más cerca de ti.</em></h1>
         <p>Explora el catálogo, elige tus productos y prepara tu pedido en unos pocos pasos.</p>
         <a class="hero-cta" href="#catalogo">Explorar productos <span aria-hidden="true">↘</span></a>
       </div>
       <div class="hero-art" aria-hidden="true">
-        <div class="hero-orbit hero-orbit-one"></div><div class="hero-orbit hero-orbit-two"></div>
-        <div class="hero-bag"><span class="bag-handle"></span><span class="bag-mark">LC</span><span class="bag-leaf">✳</span></div>
-        <span class="hero-spark hero-spark-one">✦</span><span class="hero-spark hero-spark-two">✳</span>
+        <div class="market-decoration market-decoration-one"></div>
+        <div class="market-decoration market-decoration-two"></div>
+        <svg class="hero-market-svg" viewBox="0 0 520 390" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="270" cy="350" rx="205" ry="22" fill="#6b4935" opacity=".13"/>
+          <rect x="105" y="112" width="310" height="224" rx="15" fill="#f8dfb5"/>
+          <rect x="120" y="130" width="280" height="206" rx="9" fill="#fff8e9"/>
+          <path d="M85 132 L125 65 H395 L435 132 Z" fill="#a94332"/>
+          <path d="M125 65 H395 L415 99 H105 Z" fill="#c85a43"/>
+          <path d="M105 130 H415 V170 H105 Z" fill="#f1c45f"/>
+          <path d="M105 130 H155 V170 H105 Z M205 130 H255 V170 H205 Z M305 130 H355 V170 H305 Z M405 130 H415 V170 H405 Z" fill="#b94332"/>
+          <rect x="175" y="83" width="170" height="40" rx="10" fill="#fff8e9"/>
+          <text x="260" y="109" text-anchor="middle" font-size="22" font-weight="900" font-family="Arial,sans-serif" fill="#a94332">LA CUEVITA</text>
+          <rect x="135" y="190" width="250" height="9" rx="4" fill="#9b6542"/>
+          <rect x="135" y="260" width="250" height="9" rx="4" fill="#9b6542"/>
+          <rect x="151" y="208" width="34" height="42" rx="6" fill="#e8a64b"/><rect x="157" y="202" width="22" height="9" rx="3" fill="#b94332"/>
+          <rect x="198" y="214" width="38" height="36" rx="6" fill="#78a878"/><rect x="205" y="207" width="24" height="9" rx="3" fill="#477c52"/>
+          <rect x="252" y="205" width="34" height="45" rx="6" fill="#e8bd63"/><rect x="258" y="198" width="22" height="9" rx="3" fill="#b94332"/>
+          <rect x="302" y="211" width="38" height="39" rx="6" fill="#d77b61"/><rect x="309" y="204" width="24" height="9" rx="3" fill="#a94332"/>
+          <rect x="355" y="214" width="20" height="36" rx="5" fill="#8ca7bd"/>
+          <rect x="150" y="278" width="54" height="43" rx="7" fill="#d77b61"/><path d="M150 292 H204" stroke="#f8dfb5" stroke-width="5"/>
+          <rect x="222" y="284" width="45" height="37" rx="7" fill="#e7b64f"/><path d="M222 296 H267" stroke="#fff1c9" stroke-width="5"/>
+          <rect x="286" y="277" width="42" height="44" rx="7" fill="#83a878"/><path d="M286 290 H328" stroke="#d9ebce" stroke-width="5"/>
+          <rect x="345" y="277" width="38" height="59" rx="7" fill="#b77c55"/><circle cx="375" cy="307" r="3" fill="#f8dfb5"/>
+          <path d="M75 312 H118 L112 350 H82 Z" fill="#c76c4e"/><path d="M96 313 C67 287 70 270 87 278 C93 282 96 296 96 313" fill="#6e9a68"/><path d="M96 313 C103 280 124 273 124 291 C124 303 108 311 96 313" fill="#86ad72"/>
+          <path d="M430 220 l8 -14 8 14 -8 14 Z" fill="#e8b84e"/><circle cx="450" cy="285" r="7" fill="#d77b61"/>
+        </svg>
+        <span class="hero-spark hero-spark-one">✦</span>
         <span class="hero-sticker">CERCA<br>DE TI</span>
       </div>
       <div class="hero-foot"><span><b>01</b> Elige tus productos</span><span><b>02</b> Prepara tu pedido</span><span><b>03</b> Coordina la entrega</span></div>
@@ -151,26 +175,18 @@
     <section id="catalogo"></section>
   </main>
 
-  <!-- Footer de La Cuevita -->
-  <footer class="site-footer" aria-label="Información de La Cuevita">
-    <div class="site-footer-inner">
-      <div class="site-footer-brand">
-        <img src="icons/punto-de-venta-192.png" alt="" class="site-footer-logo" onerror="this.style.display='none'">
-        <div>
-          <strong>La Cuevita</strong>
-          <span>Tu tienda cercana</span>
-        </div>
-      </div>
-      <p class="site-footer-note">Encuentra lo que necesitas y prepara tu pedido fácilmente. Para consultas y pedidos, utiliza la opción de WhatsApp al finalizar tu compra.</p>
-      <nav class="site-footer-links" aria-label="Enlaces del pie de página">
-        <a href="#catalogo">Ver catálogo</a>
-        <a href="#top" id="footer-top-link">Volver arriba ↑</a>
-      </nav>
-      <div class="site-footer-bottom">
-        <span>© <span id="footer-year">2026</span> La Cuevita</span>
-        <span>Hecho para estar cerca de ti.</span>
-      </div>
+  <footer class="cuevita-footer">
+    <div class="cuevita-footer-brand">
+      <img src="icons/punto-de-venta-192.png" alt="" width="42" height="42" loading="lazy">
+      <div><strong>La Cuevita</strong><span>Tu tienda cercana</span></div>
     </div>
+    <p>Encuentra lo que necesitas y prepara tu pedido fácilmente.</p>
+    <div class="cuevita-footer-links">
+      <a href="https://wa.me/5356382909" target="_blank" rel="noopener noreferrer">Contactar por WhatsApp</a>
+      <a href="#catalogo">Ver catálogo</a>
+      <a href="#top">Volver arriba ↑</a>
+    </div>
+    <small>© 2026 La Cuevita · Hecho para estar cerca de ti.</small>
   </footer>
 
   <!-- Barra flotante del carrito -->
@@ -303,12 +319,53 @@
       <button type="button" class="cuevita-link" id="cuevitaQrBtn">Ver código QR 📱</button>
     </div>
 
+    <div class="cuevita-menu-group">
+      <p class="cuevita-menu-label">PERSONALIZA TU TIENDA</p>
+      <div class="cuevita-theme-row" aria-label="Elegir apariencia">
+        <button type="button" data-cuevita-theme="claro" aria-label="Tema claro">☀️ Claro</button>
+        <button type="button" data-cuevita-theme="oscuro" aria-label="Tema oscuro">🌙 Oscuro</button>
+        <button type="button" data-cuevita-theme="sol" aria-label="Tema Sol">🔆 Sol</button>
+      </div>
+      <button type="button" class="cuevita-link" id="cuevitaSoundBtn" aria-pressed="false">🔇 Sonidos desactivados</button>
+      <button type="button" class="cuevita-link" id="cuevitaNotificationsBtn">🔔 Mis notificaciones <span class="cuevita-count" id="cuevitaNotificationCount">0</span></button>
+      <button type="button" class="cuevita-link" id="cuevitaGpsBtn">📍 Comprobar ubicación</button>
+      <button type="button" class="cuevita-link" id="cuevitaTutorialBtn">📖 Ver tutorial</button>
+    </div>
+
     <div class="cuevita-drawer-actions">
-      <button type="button" class="cuevita-action-btn" id="cuevitaNotifyBtn">🔔 Activar avisos</button>
+      <button type="button" class="cuevita-action-btn" id="cuevitaNotifyBtn">🔔 Activar avisos del dispositivo</button>
       <button type="button" class="cuevita-action-btn secondary" id="cuevitaInstallBtn" hidden>📲 Instalar app</button>
-      <p class="cuevita-drawer-status" id="cuevitaDrawerStatus"></p>
+      <p class="cuevita-drawer-status" id="cuevitaDrawerStatus" role="status" aria-live="polite"></p>
     </div>
   </nav>
+
+  <!-- Centro de notificaciones guardadas -->
+  <div id="cuevitaNotificationsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cuevitaNotificationsTitle">
+    <div class="modal-content cuevita-preferences-modal">
+      <button type="button" class="modal-close" data-cuevita-close="cuevitaNotificationsModal" aria-label="Cerrar">✕</button>
+      <span class="section-kicker">TU ESPACIO</span>
+      <h2 id="cuevitaNotificationsTitle">Mis notificaciones</h2>
+      <p class="cuevita-modal-intro">Aquí puedes revisar y administrar los avisos que La Cuevita haya podido guardar en este dispositivo.</p>
+      <div id="cuevitaNotificationsList" class="cuevita-notification-list"></div>
+      <button type="button" class="detalle-cta secondary" id="cuevitaClearNotifications">Eliminar todos los avisos guardados</button>
+    </div>
+  </div>
+
+  <!-- Tutorial reutilizable -->
+  <div id="cuevitaTutorialModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cuevitaTutorialTitle">
+    <div class="modal-content cuevita-preferences-modal">
+      <button type="button" class="modal-close" data-cuevita-close="cuevitaTutorialModal" aria-label="Cerrar">✕</button>
+      <span class="section-kicker">GUÍA RÁPIDA</span>
+      <h2 id="cuevitaTutorialTitle">Compra a tu ritmo</h2>
+      <ol class="cuevita-tutorial-list">
+        <li><strong>Explora el catálogo.</strong><span>Usa las categorías o el buscador para encontrar productos.</span></li>
+        <li><strong>Abre un producto.</strong><span>Revisa su información, elige la cantidad y agrégalo al pedido.</span></li>
+        <li><strong>Revisa tu pedido.</strong><span>Puedes cambiar cantidades o quitar productos antes de continuar.</span></li>
+        <li><strong>Coordina la entrega.</strong><span>Completa tus datos y envía el pedido por WhatsApp o SMS.</span></li>
+      </ol>
+      <button type="button" class="detalle-cta" data-cuevita-close="cuevitaTutorialModal">Entendido</button>
+    </div>
+  </div>
 
   <script>
     // Registro y actualización segura del Service Worker de La Cuevita.
@@ -388,6 +445,15 @@
           serviceWorkerPath: "./push/onesignal/OneSignalSDKWorker.js",
           serviceWorkerParam: { scope: new URL("./push/onesignal/", location.href).pathname }
         });
+        // El historial interno registra los avisos que el SDK expone mientras la página está activa.
+        OneSignal.Notifications?.addEventListener?.('foregroundWillDisplay', event => {
+          const notification = event?.notification || {};
+          window.CuevitaSaveNotification?.(notification.title || 'Aviso de La Cuevita', notification.body || 'Tienes una nueva notificación.');
+        });
+        OneSignal.Notifications?.addEventListener?.('click', event => {
+          const notification = event?.notification || {};
+          window.CuevitaSaveNotification?.(notification.title || 'Aviso de La Cuevita', notification.body || 'Abriste una notificación de La Cuevita.');
+        });
       } catch (err) {
         console.warn('OneSignal no se pudo inicializar:', err);
       }
@@ -412,12 +478,128 @@
       const notifyBtn = document.getElementById('cuevitaNotifyBtn');
       const installBtn = document.getElementById('cuevitaInstallBtn');
       const statusEl = document.getElementById('cuevitaDrawerStatus');
+      const soundBtn = document.getElementById('cuevitaSoundBtn');
+      const notificationsBtn = document.getElementById('cuevitaNotificationsBtn');
+      const notificationsModal = document.getElementById('cuevitaNotificationsModal');
+      const notificationsList = document.getElementById('cuevitaNotificationsList');
+      const notificationCount = document.getElementById('cuevitaNotificationCount');
+      const tutorialBtn = document.getElementById('cuevitaTutorialBtn');
+      const tutorialModal = document.getElementById('cuevitaTutorialModal');
+      const gpsBtn = document.getElementById('cuevitaGpsBtn');
+      const NOTIFICATIONS_KEY = 'cuevita_notifications_v1';
+      const SOUND_KEY = 'cuevita_sonidos';
+      let audioContext = null;
       const storeUrl = 'https://pkzll-010277.github.io/cuevita-catalogo/';
       const fallbackQrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=' + encodeURIComponent(storeUrl);
       let deferredPrompt = null;
       let qrGenerated = false;
 
       if (!burgerBtn || !drawer || !backdrop) return;
+
+      function readNotifications() {
+        try { const value = JSON.parse(localStorage.getItem(NOTIFICATIONS_KEY) || '[]'); return Array.isArray(value) ? value : []; }
+        catch (_) { return []; }
+      }
+      function saveNotifications(items) {
+        try { localStorage.setItem(NOTIFICATIONS_KEY, JSON.stringify(items.slice(0, 40))); } catch (_) {}
+        renderNotifications();
+      }
+      function addSavedNotification(title, message) {
+        const items = readNotifications();
+        items.unshift({ id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, title: String(title || 'Aviso de La Cuevita').slice(0, 120), message: String(message || '').slice(0, 500), date: Date.now(), read: false });
+        saveNotifications(items);
+      }
+      function renderNotifications() {
+        if (!notificationsList) return;
+        const items = readNotifications();
+        if (notificationCount) notificationCount.textContent = String(items.filter(item => !item.read).length);
+        notificationsList.replaceChildren();
+        if (!items.length) {
+          const empty = document.createElement('p'); empty.className = 'cuevita-empty-notifications';
+          empty.textContent = 'Todavía no hay avisos guardados. Los avisos recibidos mientras la tienda esté abierta podrán aparecer aquí.';
+          notificationsList.append(empty); return;
+        }
+        items.forEach(item => {
+          const card = document.createElement('article'); card.className = 'cuevita-notification-card' + (item.read ? ' is-read' : '');
+          const heading = document.createElement('strong'); heading.textContent = item.title;
+          const bodyText = document.createElement('p'); bodyText.textContent = item.message;
+          const date = document.createElement('small'); date.textContent = new Date(item.date).toLocaleString('es-ES');
+          const actions = document.createElement('div'); actions.className = 'cuevita-notification-actions';
+          const readBtn = document.createElement('button'); readBtn.type = 'button'; readBtn.textContent = item.read ? 'Marcar como nuevo' : 'Marcar leído';
+          readBtn.addEventListener('click', () => saveNotifications(readNotifications().map(x => x.id === item.id ? { ...x, read: !x.read } : x)));
+          const deleteBtn = document.createElement('button'); deleteBtn.type = 'button'; deleteBtn.textContent = 'Eliminar';
+          deleteBtn.addEventListener('click', () => saveNotifications(readNotifications().filter(x => x.id !== item.id)));
+          actions.append(readBtn, deleteBtn); card.append(heading, bodyText, date, actions); notificationsList.append(card);
+        });
+      }
+      window.CuevitaSaveNotification = addSavedNotification;
+
+      function soundEnabled() { return localStorage.getItem(SOUND_KEY) === 'on'; }
+      function updateSoundButton() {
+        if (!soundBtn) return;
+        soundBtn.textContent = soundEnabled() ? '🔊 Sonidos activados' : '🔇 Sonidos desactivados';
+        soundBtn.setAttribute('aria-pressed', String(soundEnabled()));
+      }
+      async function playCuevitaSound(kind = 'tap') {
+        if (!soundEnabled()) return;
+        try {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) {
+            if (statusEl) statusEl.textContent = 'Este navegador no permite reproducir el sonido.';
+            return;
+          }
+          audioContext ||= new AudioCtor();
+          if (audioContext.state !== 'running') await audioContext.resume();
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          const now = audioContext.currentTime;
+          const duration = kind === 'success' ? .24 : .15;
+          oscillator.type = 'sine';
+          oscillator.frequency.setValueAtTime(kind === 'success' ? 660 : 520, now);
+          if (kind === 'success') oscillator.frequency.exponentialRampToValueAtTime(920, now + .14);
+          gain.gain.setValueAtTime(.0001, now);
+          gain.gain.exponentialRampToValueAtTime(.12, now + .018);
+          gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+          oscillator.connect(gain);
+          gain.connect(audioContext.destination);
+          oscillator.start(now);
+          oscillator.stop(now + duration + .02);
+        } catch (error) {
+          if (statusEl) statusEl.textContent = 'No se pudo iniciar el audio. Comprueba el volumen y los permisos del navegador.';
+        }
+      }
+      document.addEventListener('click', event => {
+        const control = event.target.closest('button, .category-chip, .producto');
+        if (!control || control.id === 'cuevitaSoundBtn') return;
+        playCuevitaSound(control.id === 'btn-add-cart' || control.id === 'checkout-confirm' ? 'success' : 'tap');
+      }, true);
+      updateSoundButton();
+      renderNotifications();
+
+      soundBtn?.addEventListener('click', () => {
+        localStorage.setItem(SOUND_KEY, soundEnabled() ? 'off' : 'on');
+        updateSoundButton();
+        if (soundEnabled()) playCuevitaSound('success');
+      });
+      notificationsBtn?.addEventListener('click', () => { closeDrawer(); renderNotifications(); notificationsModal?.classList.remove('hidden'); });
+      tutorialBtn?.addEventListener('click', () => { closeDrawer(); tutorialModal?.classList.remove('hidden'); });
+      document.querySelectorAll('[data-cuevita-close]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.cuevitaClose)?.classList.add('hidden')));
+      [notificationsModal, tutorialModal].forEach(modal => modal?.addEventListener('click', event => { if (event.target === modal) modal.classList.add('hidden'); }));
+      document.getElementById('cuevitaClearNotifications')?.addEventListener('click', () => saveNotifications([]));
+      document.querySelectorAll('[data-cuevita-theme]').forEach(button => button.addEventListener('click', () => {
+        const value = button.dataset.cuevitaTheme;
+        document.getElementById(value === 'claro' ? 'btn-claro' : value === 'oscuro' ? 'btn-oscuro' : 'btn-sol')?.click();
+        statusEl.textContent = 'Apariencia actualizada.';
+      }));
+      gpsBtn?.addEventListener('click', () => {
+        if (!('geolocation' in navigator)) { statusEl.textContent = 'Este dispositivo no ofrece GPS desde el navegador.'; return; }
+        statusEl.textContent = 'Solicitando permiso de ubicación…';
+        navigator.geolocation.getCurrentPosition(
+          () => { statusEl.textContent = 'Ubicación disponible. No se ha compartido ni enviado tu posición.'; },
+          error => { statusEl.textContent = error.code === 1 ? 'Permiso de ubicación no concedido.' : error.code === 2 ? 'No se pudo determinar la ubicación.' : 'La solicitud tardó demasiado. Inténtalo de nuevo.'; },
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+        );
+      });
 
       function openDrawer(){
         backdrop.hidden = false;
