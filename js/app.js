@@ -145,19 +145,9 @@ function applyStoreConfig(config) {
     if (copy && d.introSubtitle) copy.textContent = d.introSubtitle;
   }
 
-  // Ordena solo elementos que realmente comparten padre; nunca mueve el catálogo.
-  const ordered = [
-    ['hero', document.querySelector('.hero')],
-    ['intro', document.querySelector('.catalog-intro')],
-    ['search', document.querySelector('.search-bar')],
-    ['categories', document.querySelector('#categorias-nav')]
-  ].filter(([, el]) => el);
-  const parent = ordered[0] && ordered[0][1].parentElement;
-  if (parent && ordered.every(([, el]) => el.parentElement === parent)) {
-    const rank = { hero: 1, intro: 2, search: 3, categories: 4 };
-    ordered.sort((a, b) => (rank[a[0]] || 99) - (rank[b[0]] || 99));
-    ordered.forEach(([, el]) => parent.appendChild(el));
-  }
+  // IMPORTANTE: no reinsertar estas secciones al final del <main>.
+  // El orden original del index.html es el orden correcto y mantiene
+  // hero, introducción, buscador y categorías por encima del catálogo.
 }
 
 async function cargarDisenoTienda() {
