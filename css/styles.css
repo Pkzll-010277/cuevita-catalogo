@@ -884,6 +884,15 @@ button, input, select, textarea {
   .site-footer-bottom { flex-direction: column; gap: 4px; }
 }
 
+/* El atributo hidden debe prevalecer sobre los display definidos por los componentes. */
+.hero[hidden],
+.catalog-intro[hidden],
+.search-bar[hidden],
+#categorias-nav[hidden],
+.site-footer[hidden] {
+  display: none !important;
+}
+
 /* Promociones administrables */
 .cuevita-promo-banner{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;overflow:hidden;border-radius:22px;background:linear-gradient(120deg,#f8e9df,#f3d7ca);margin:12px 0 20px;min-height:190px;box-shadow:0 12px 30px #5c342015;animation:cuevitaPromoIn .45s ease both}.cuevita-promo-media{min-height:190px;overflow:hidden}.cuevita-promo-media img{width:100%;height:100%;min-height:190px;display:block;object-fit:cover}.cuevita-promo-content{padding:clamp(18px,3vw,34px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.cuevita-promo-content h3{font-size:clamp(20px,3vw,30px);line-height:1.12;margin:0 0 8px;color:#29211e}.cuevita-promo-content p{margin:0 0 16px;color:#65534d}.cuevita-promo-button{border:0;border-radius:999px;padding:11px 18px;background:#29211e;color:#fff;font-weight:700;cursor:pointer}@keyframes cuevitaPromoIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@media(max-width:620px){.cuevita-promo-banner{grid-template-columns:1fr;min-height:0;border-radius:17px}.cuevita-promo-media,.cuevita-promo-media img{min-height:145px;max-height:190px}.cuevita-promo-content{padding:17px}.cuevita-promo-content h3{font-size:21px}.cuevita-promo-content p{font-size:13px}}
 
