@@ -1,7 +1,7 @@
 /* LA CUEVITA v13 — Service Worker offline-first con actualización segura */
 'use strict';
 
-const CACHE_NAME = 'cuevita-shell-v14';
+const CACHE_NAME = 'cuevita-shell-v15';
 const CACHE_PREFIX = 'cuevita-shell-';
 const IMAGE_CACHE = 'cuevita-images-v1';
 const CORE_ASSETS = [
@@ -11,7 +11,8 @@ const CORE_ASSETS = [
   './js/app.js',
   './manifest.json',
   './data/catalogo.csv',
-  './data/promociones.json'
+  './data/promociones.json',
+  './data/tienda-config.json'
 ];
 const OPTIONAL_ASSETS = [
   './icons/punto-de-venta.ico',
@@ -69,7 +70,7 @@ async function refreshInBackground(request, cache, cachedResponse) {
       } catch (_) {}
     }
     await cache.put(request, response.clone());
-    if (changed && /\/data\/(catalogo\.csv|promociones\.json)$/.test(new URL(request.url).pathname)) {
+    if (changed && /\/data\/(catalogo\.csv|promociones\.json|tienda-config\.json)$/.test(new URL(request.url).pathname)) {
       const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       windows.forEach((client) => client.postMessage({ type: 'CUEVITA_CATALOG_UPDATED' }));
     }
