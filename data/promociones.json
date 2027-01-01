@@ -22,17 +22,5 @@
     "destino": "carteras",
     "orden": 1,
     "activa": true
-  },
-  {
-    "id": "1798835825956",
-    "titulo": "Nueva colección",
-    "descripcion": "Disponible en tienda",
-    "imagen": "https://i.postimg.cc/SNt8MRbw/vector-(1).png",
-    "textoBoton": "Ver colección",
-    "despuesDe": "Ropa",
-    "tipoDestino": "categoria",
-    "destino": "",
-    "orden": 1,
-    "activa": true
   }
 ]
