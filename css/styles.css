@@ -1137,12 +1137,14 @@ body.dark .hero-foot b { color: #ff9878; }
 .hero-copy h1 { animation-delay: .2s; }
 .hero-copy > p { animation-delay: .34s; }
 .hero-copy .hero-cta { animation-delay: .48s; }
+.hero-kicker-dot { animation: cuevitaDotPulse 1.8s ease-in-out infinite; }
+.hero-cta span { animation: cuevitaArrowNudge 1.6s ease-in-out infinite; }
 
-/* La entrada usa opacity/clip-path; el movimiento existente conserva su transform y escala móvil. */
+/* La entrada y el vaivén se animan en propiedades distintas para preservar el encuadre. */
 .hero-art .hero-image {
   opacity: 0;
-  animation-name: cuevitaHeroImageIn, heroImageFloat;
-  animation-duration: .95s, 5.5s;
+  animation-name: cuevitaHeroImageIn, cuevitaHeroFloat;
+  animation-duration: .95s, 3.8s;
   animation-delay: .16s, 1.05s;
   animation-timing-function: cubic-bezier(.2,.75,.25,1), ease-in-out;
   animation-iteration-count: 1, infinite;
@@ -1173,6 +1175,10 @@ body.dark .hero-foot b { color: #ff9878; }
   from { opacity: 0; clip-path: inset(8% 8% 8% 8% round 22px); }
   to { opacity: 1; clip-path: inset(0 0 0 0 round 0); }
 }
+@keyframes cuevitaHeroFloat {
+  0%, 100% { translate: 0 0; scale: 1; }
+  50% { translate: 0 -10px; scale: 1.018; }
+}
 @keyframes cuevitaHeroGlow {
   from { opacity: .48; scale: .94; }
   to { opacity: .92; scale: 1.04; }
@@ -1185,14 +1191,31 @@ body.dark .hero-foot b { color: #ff9878; }
   from { opacity: 0; scale: .35; }
   to { opacity: 1; scale: 1; }
 }
+@keyframes cuevitaDotPulse {
+  0%, 100% { box-shadow: 0 0 0 4px color-mix(in srgb, #4c9a62 14%, transparent); }
+  50% { box-shadow: 0 0 0 7px color-mix(in srgb, #4c9a62 22%, transparent); }
+}
+@keyframes cuevitaArrowNudge {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 3px 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   .hero-copy .hero-kicker, .hero-copy h1, .hero-copy > p, .hero-copy .hero-cta,
   .hero-art .hero-image, .hero-art .hero-image-glow, .hero-art .hero-sticker,
-  .hero-art .hero-spark-one, .hero-foot > span {
+  .hero-art .hero-spark-one, .hero-foot > span, .hero-kicker-dot, .hero-cta span {
     opacity: 1 !important;
     animation: none !important;
     translate: none !important;
     scale: none !important;
     clip-path: none !important;
   }
+}
+/* Sobrescribe valores heredados del prototipo anterior: en móvil la imagen sigue siendo protagonista. */
+@media (max-width: 760px) {
+  .hero-art { opacity: 1; transform: none; }
+}
+@media (max-width: 520px) {
+  .hero-art { width: 100%; opacity: 1; transform: none; }
+  .hero-image { position: relative; top: -32px; width: 100%; max-width: 100%; max-height: 180px; }
+  .hero-image-glow { top: -24px; width: 100%; height: 80%; }
 }
