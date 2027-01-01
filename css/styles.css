@@ -849,14 +849,13 @@ button, input, select, textarea {
 }
 
 
-/* Footer premium + anclaje inferior cuando el contenido es corto */
+/* Footer premium — La Cuevita */
 html { min-height: 100%; }
 body {
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  padding-bottom: env(safe-area-inset-bottom);
 }
 body > main { flex: 1 0 auto; }
 .site-footer {
@@ -886,7 +885,7 @@ body > main { flex: 1 0 auto; }
 .site-footer-social { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
 .site-footer-social-title { flex: 0 0 100%; color: var(--text-muted); font-size: .72rem; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
 .social-link { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font-size: .82rem; font-weight: 800; text-decoration: none; transition: transform var(--transition), border-color var(--transition), background var(--transition), box-shadow var(--transition); }
-.social-link svg { display: block; width: 18px !important; height: 18px !important; min-width: 18px; min-height: 18px; max-width: 18px; max-height: 18px; flex: 0 0 18px; overflow: visible; }
+.social-link svg { display: block; width: 18px !important; height: 18px !important; min-width: 18px; min-height: 18px; max-width: 18px; max-height: 18px; flex: 0 0 18px; overflow: hidden; }
 .social-link:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 6px 16px rgba(40,25,15,.08); }
 .site-footer-links { grid-column: 3; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
 .site-footer-links a { color: var(--accent); font-size: .84rem; font-weight: 850; text-decoration: none; padding: 5px 0; }
@@ -900,3 +899,396 @@ body > main { flex: 1 0 auto; }
   .site-footer-links { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px 18px; }
   .site-footer-bottom { flex-direction: column; gap: 4px; }
 }
+
+/* Promociones administrables */
+.cuevita-promo-banner{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;overflow:hidden;border-radius:22px;background:linear-gradient(120deg,#f8e9df,#f3d7ca);margin:12px 0 20px;min-height:190px;box-shadow:0 12px 30px #5c342015;animation:cuevitaPromoIn .45s ease both}.cuevita-promo-media{min-height:190px;overflow:hidden}.cuevita-promo-media img{width:100%;height:100%;min-height:190px;display:block;object-fit:cover}.cuevita-promo-content{padding:clamp(18px,3vw,34px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.cuevita-promo-content h3{font-size:clamp(20px,3vw,30px);line-height:1.12;margin:0 0 8px;color:#29211e}.cuevita-promo-content p{margin:0 0 16px;color:#65534d}.cuevita-promo-button{border:0;border-radius:999px;padding:11px 18px;background:#29211e;color:#fff;font-weight:700;cursor:pointer}@keyframes cuevitaPromoIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@media(max-width:620px){.cuevita-promo-banner{grid-template-columns:1fr;min-height:0;border-radius:17px}.cuevita-promo-media,.cuevita-promo-media img{min-height:145px;max-height:190px}.cuevita-promo-content{padding:17px}.cuevita-promo-content h3{font-size:21px}.cuevita-promo-content p{font-size:13px}}
+
+
+/* =========================================================
+   HERO COMERCIAL — LA CUEVITA
+   Imagen real + degradado + tipografía expresiva y adaptable.
+   ========================================================= */
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+  align-items: center;
+  gap: clamp(8px, 2vw, 28px);
+  min-height: 365px;
+  padding: clamp(30px, 4vw, 52px) clamp(24px, 4.2vw, 54px) 76px;
+  border: 1px solid rgba(150, 74, 49, .18);
+  border-radius: 32px;
+  background:
+    radial-gradient(ellipse at 78% 38%, rgba(255, 220, 160, .88), transparent 35%),
+    radial-gradient(ellipse at 10% 100%, rgba(190, 91, 61, .16), transparent 44%),
+    linear-gradient(120deg, #fff8ed 0%, #f6dfcf 48%, #eac4a9 100%);
+  box-shadow: 0 22px 55px rgba(92, 48, 30, .13), inset 0 1px 0 rgba(255,255,255,.8);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 260px;
+  height: 260px;
+  left: -115px;
+  top: -145px;
+  border: 1px solid rgba(169, 67, 50, .15);
+  border-radius: 50%;
+  box-shadow: 0 0 0 22px rgba(169,67,50,.035), 0 0 0 48px rgba(169,67,50,.025);
+}
+.hero-copy { min-width: 0; max-width: 590px; }
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 13px;
+  border: 1px solid rgba(169,67,50,.18);
+  border-radius: 999px;
+  background: rgba(255,255,255,.62);
+  color: #91402f;
+  font-size: .7rem;
+  font-weight: 950;
+  letter-spacing: .14em;
+  box-shadow: 0 5px 16px rgba(100,55,35,.06);
+}
+.hero h1 {
+  max-width: 600px;
+  margin: 20px 0 15px;
+  color: #33231c;
+  font-size: clamp(2.55rem, 5.2vw, 4.7rem);
+  line-height: .91;
+  letter-spacing: -.075em;
+  font-weight: 950;
+  text-wrap: balance;
+  text-shadow: 0 2px 0 rgba(255,255,255,.35);
+}
+.hero h1 em {
+  display: inline-block;
+  margin-top: 5px;
+  color: #a63e2d;
+  font-style: normal;
+  text-shadow: 0 3px 0 rgba(255,255,255,.35);
+}
+.hero-copy > p {
+  max-width: 390px;
+  margin: 0;
+  color: #665047;
+  font-size: clamp(.9rem, 1.2vw, 1.04rem);
+  font-weight: 550;
+  line-height: 1.58;
+}
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 23px;
+  padding: 14px 17px 14px 20px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 15px;
+  background: linear-gradient(135deg, #b94c36, #873322);
+  color: #fff;
+  font-size: .9rem;
+  font-weight: 900;
+  box-shadow: 0 12px 23px rgba(128,51,34,.25), inset 0 1px 0 rgba(255,255,255,.2);
+  transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
+}
+.hero-cta:hover {
+  transform: translateY(-3px);
+  filter: saturate(1.12);
+  box-shadow: 0 16px 28px rgba(128,51,34,.3);
+}
+.hero-cta span {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 9px;
+  background: rgba(255,255,255,.16);
+  font-size: 1.15rem;
+}
+.hero-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 245px;
+  isolation: isolate;
+}
+.hero-image-glow {
+  position: absolute;
+  z-index: -1;
+  width: 88%;
+  height: 72%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,247,220,.92), rgba(255,247,220,0) 70%);
+  filter: blur(8px);
+}
+.hero-image {
+  display: block;
+  width: 112%;
+  max-width: none;
+  height: auto;
+  max-height: 310px;
+  object-fit: contain;
+  object-position: center;
+  filter: drop-shadow(0 20px 15px rgba(67,43,29,.2));
+  transform: translate(1%, 2%);
+  animation: heroImageFloat 5.5s ease-in-out infinite;
+}
+.hero-sticker {
+  right: 1%;
+  bottom: 7%;
+  padding: 12px 14px;
+  border: 3px solid #fff8e9;
+  background: linear-gradient(145deg, #f4c65e, #e9a93c);
+  color: #51351d;
+  font-size: .68rem;
+  box-shadow: 0 9px 20px rgba(79,48,23,.2);
+}
+.hero-spark-one { top: 8%; right: 8%; color: #b64a32; animation: heroSpark 3s ease-in-out infinite; }
+.hero-foot {
+  left: clamp(24px, 4.2vw, 54px);
+  right: clamp(24px, 4.2vw, 54px);
+  bottom: 21px;
+  gap: 8px 24px;
+  color: #71594d;
+  font-size: .72rem;
+}
+.hero-foot b { color: #a63e2d; font-weight: 950; }
+@keyframes heroImageFloat {
+  0%, 100% { transform: translate(1%, 2%); }
+  50% { transform: translate(1%, -1%); }
+}
+@keyframes heroSpark {
+  0%, 100% { opacity: .65; transform: scale(.85) rotate(0); }
+  50% { opacity: 1; transform: scale(1.18) rotate(18deg); }
+}
+body.dark .hero {
+  background:
+    radial-gradient(ellipse at 78% 38%, rgba(142,94,53,.42), transparent 36%),
+    linear-gradient(120deg, #30251f 0%, #3a2922 55%, #4b3025 100%);
+  border-color: rgba(238,176,133,.2);
+}
+body.dark .hero h1 { color: #fff4e8; text-shadow: none; }
+body.dark .hero h1 em { color: #ff9878; }
+body.dark .hero-copy > p, body.dark .hero-foot { color: #ddc6b6; }
+body.dark .hero-kicker { color: #ffd0b9; background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.14); }
+body.dark .hero-foot b { color: #ff9878; }
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    gap: 2px;
+    min-height: 300px;
+    padding: 25px 17px 66px;
+    margin: 16px 0 25px;
+    border-radius: 25px;
+  }
+  .hero-copy { z-index: 3; }
+  .hero h1 { margin: 14px 0 10px; font-size: clamp(2rem, 6.4vw, 2.9rem); }
+  .hero-copy > p { font-size: .84rem; line-height: 1.48; }
+  .hero-cta { gap: 10px; margin-top: 15px; padding: 10px 11px 10px 13px; font-size: .78rem; }
+  .hero-art { min-height: 190px; }
+  .hero-image { width: 128%; max-height: 235px; }
+  .hero-sticker { right: -3%; bottom: 8%; padding: 9px 10px; font-size: .57rem; }
+  .hero-foot { left: 17px; right: 17px; bottom: 16px; gap: 5px 12px; font-size: .62rem; }
+}
+@media (max-width: 520px) {
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    align-items: center;
+    gap: 0;
+    min-height: 0;
+    padding: 23px 12px 67px 16px;
+    margin: 13px 0 22px;
+    border-radius: 22px;
+  }
+  .hero-copy { min-width: 0; }
+  .hero-kicker { gap: 6px; padding: 6px 8px; font-size: .53rem; letter-spacing: .075em; white-space: nowrap; }
+  .hero-kicker-dot { width: 6px; height: 6px; flex: 0 0 6px; }
+  .hero h1 {
+    max-width: none;
+    margin: 13px 0 9px;
+    font-size: clamp(1.72rem, 7.5vw, 2.35rem);
+    line-height: .94;
+    letter-spacing: -.065em;
+  }
+  .hero h1 em { margin-top: 4px; }
+  .hero-copy > p { max-width: none; font-size: clamp(.7rem, 3.1vw, .82rem); line-height: 1.43; }
+  .hero-cta { width: 100%; max-width: 190px; gap: 6px; margin-top: 13px; padding: 9px 9px 9px 11px; border-radius: 11px; font-size: .68rem; }
+  .hero-cta span { width: 23px; height: 23px; flex: 0 0 23px; }
+  .hero-art { width: 100%; min-height: 150px; overflow: visible; }
+  .hero-image { width: 148%; max-width: none; max-height: 205px; transform: translate(-2%, 1%); }
+  .hero-sticker { right: -3px; bottom: 8%; padding: 7px 8px; border-width: 2px; font-size: .48rem; }
+  .hero-spark-one { top: 5%; right: 2%; font-size: 1.3rem; }
+  .hero-foot { left: 15px; right: 12px; bottom: 14px; gap: 4px 9px; font-size: .55rem; }
+  .hero-foot span { white-space: nowrap; }
+}
+@media (max-width: 360px) {
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, .82fr); padding-left: 12px; padding-right: 8px; }
+  .hero h1 { font-size: 1.65rem; }
+  .hero-kicker { font-size: .48rem; letter-spacing: .045em; }
+  .hero-copy > p { font-size: .68rem; }
+  .hero-image { width: 158%; }
+  .hero-foot { font-size: .51rem; gap: 4px 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-image, .hero-spark-one { animation: none !important; }
+}
+
+
+/* HERO MOTION — entrada visible y respetuosa con el layout actual */
+.hero-copy .hero-kicker,
+.hero-copy h1,
+.hero-copy > p,
+.hero-copy .hero-cta {
+  opacity: 0;
+  animation: cuevitaHeroTextIn .72s cubic-bezier(.2,.75,.25,1) both;
+}
+.hero-copy .hero-kicker { animation-delay: .08s; }
+.hero-copy h1 { animation-delay: .2s; }
+.hero-copy > p { animation-delay: .34s; }
+.hero-copy .hero-cta { animation-delay: .48s; }
+.hero-kicker-dot { animation: cuevitaDotPulse 1.8s ease-in-out infinite; }
+.hero-cta span { animation: cuevitaArrowNudge 1.6s ease-in-out infinite; }
+
+/* La entrada y el vaivén se animan en propiedades distintas para preservar el encuadre. */
+.hero-art .hero-image {
+  opacity: 0;
+  animation-name: cuevitaHeroImageIn, cuevitaHeroFloat;
+  animation-duration: .95s, 3.8s;
+  animation-delay: .16s, 1.05s;
+  animation-timing-function: cubic-bezier(.2,.75,.25,1), ease-in-out;
+  animation-iteration-count: 1, infinite;
+  animation-fill-mode: both, none;
+}
+.hero-art .hero-image-glow {
+  animation: cuevitaHeroGlow 3.8s 1s ease-in-out infinite alternate;
+}
+.hero-art .hero-sticker {
+  animation: cuevitaStickerIn .6s .78s cubic-bezier(.2,.8,.3,1) both;
+}
+.hero-art .hero-spark-one {
+  animation: cuevitaSparkIn .55s .9s ease-out both, heroSpark 3s 1.45s ease-in-out infinite;
+}
+.hero-foot > span {
+  opacity: 0;
+  animation: cuevitaHeroTextIn .55s ease-out both;
+}
+.hero-foot > span:nth-child(1) { animation-delay: .45s; }
+.hero-foot > span:nth-child(2) { animation-delay: .57s; }
+.hero-foot > span:nth-child(3) { animation-delay: .69s; }
+
+@keyframes cuevitaHeroTextIn {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes cuevitaHeroImageIn {
+  from { opacity: 0; clip-path: inset(8% 8% 8% 8% round 22px); }
+  to { opacity: 1; clip-path: inset(0 0 0 0 round 0); }
+}
+@keyframes cuevitaHeroFloat {
+  0%, 100% { translate: 0 0; scale: 1; }
+  50% { translate: 0 -10px; scale: 1.018; }
+}
+@keyframes cuevitaHeroGlow {
+  from { opacity: .48; scale: .94; }
+  to { opacity: .92; scale: 1.04; }
+}
+@keyframes cuevitaStickerIn {
+  from { opacity: 0; scale: .72; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes cuevitaSparkIn {
+  from { opacity: 0; scale: .35; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes cuevitaDotPulse {
+  0%, 100% { box-shadow: 0 0 0 4px color-mix(in srgb, #4c9a62 14%, transparent); }
+  50% { box-shadow: 0 0 0 7px color-mix(in srgb, #4c9a62 22%, transparent); }
+}
+@keyframes cuevitaArrowNudge {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 3px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-copy .hero-kicker, .hero-copy h1, .hero-copy > p, .hero-copy .hero-cta,
+  .hero-art .hero-image, .hero-art .hero-image-glow, .hero-art .hero-sticker,
+  .hero-art .hero-spark-one, .hero-foot > span, .hero-kicker-dot, .hero-cta span {
+    opacity: 1 !important;
+    animation: none !important;
+    translate: none !important;
+    scale: none !important;
+    clip-path: none !important;
+  }
+}
+/* Sobrescribe valores heredados del prototipo anterior: en móvil la imagen sigue siendo protagonista. */
+@media (max-width: 760px) {
+  .hero-art { opacity: 1; transform: none; }
+}
+@media (max-width: 520px) {
+  .hero-art { width: 100%; opacity: 1; transform: none; }
+  .hero-image { position: relative; top: -32px; width: 100%; max-width: 100%; max-height: 180px; }
+  .hero-image-glow { top: -24px; width: 100%; height: 80%; }
+}
+
+/* Movimiento más visible en el hero y flotación escalonada de tarjetas. */
+.hero-art .hero-image {
+  animation-duration: .95s, 3.2s;
+}
+@keyframes cuevitaHeroFloat {
+  0%, 100% { translate: 0 0; scale: 1; }
+  50% { translate: 0 -14px; scale: 1.025; }
+}
+.hero-art .hero-image-glow { animation-duration: 2.8s; }
+.hero-copy .hero-cta span { animation-duration: 1.25s; }
+
+#catalogo .producto {
+  animation-name: cardEnter, cuevitaProductFloat;
+  animation-duration: .55s, 3.6s;
+  animation-delay: calc(var(--card-index, 0) * 55ms), calc(var(--card-index, 0) * 170ms);
+  animation-timing-function: ease-out, ease-in-out;
+  animation-iteration-count: 1, infinite;
+  animation-fill-mode: both, none;
+}
+#catalogo .producto .img-wrap img {
+  animation: cuevitaProductImagePulse 4s ease-in-out infinite;
+}
+@keyframes cuevitaProductFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
+@keyframes cuevitaProductImagePulse {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.04; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #catalogo .producto, #catalogo .producto .img-wrap img {
+    animation: none !important;
+    translate: none !important;
+    scale: none !important;
+  }
+}
+
+
+/* Diseño de portada administrable desde el panel de La Cuevita */
+.hero {
+  background:
+    radial-gradient(ellipse at 78% 38%, color-mix(in srgb, var(--store-bg, #f7f3ed) 65%, #fff 35%), transparent 38%),
+    linear-gradient(120deg, var(--store-bg, #fff8ed), color-mix(in srgb, var(--store-bg, #f7f3ed) 78%, #d99b7b 22%));
+  color: var(--store-ink, #29231f);
+}
+.hero h1, .hero h1 em { color: var(--store-ink, #33231c); white-space: pre-line; }
+.hero h1 em { color: var(--store-accent, #a63e2d); }
+.hero-kicker { color: var(--store-accent, #91402f); }
+.hero-cta { background: linear-gradient(135deg, var(--store-accent, #b94c36), color-mix(in srgb, var(--store-accent, #873322) 70%, #241b18)); }
+.hero-image { filter: drop-shadow(0 18px 22px rgba(60,35,20,.16)); }
+.hero.store-anim-float .hero-image { animation: storeHeroFloat 5s ease-in-out infinite; }
+.hero.store-anim-fade { animation: storeHeroFade .8s ease both; }
+@keyframes storeHeroFloat { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-9px) rotate(1deg); } }
+@keyframes storeHeroFade { from { opacity: .45; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .hero.store-anim-float .hero-image { animation: none; } }
