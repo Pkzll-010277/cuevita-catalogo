@@ -1,6 +1,6 @@
 {
-  "eyebrow": "DESCUBRE LA CUEVITA",
-  "title": "Encuentra algo especial",
+  "eyebrow": "Encuéntranos en la feria",
+  "title": "Te esperamos",
   "subtitle": "Novedades, estilo y pequeños detalles para cada día.",
   "image": "",
   "button": "Explorar tienda",
@@ -8,14 +8,5 @@
   "accent": "#bd5946",
   "background": "#f7f3ed",
   "text": "#29231f",
-  "animation": "float",
-  "introTitle": "Descubre La Cuevita",
-  "introSubtitle": "Encuentra tus próximos favoritos.",
-  "sections": {
-    "hero": true,
-    "intro": true,
-    "search": true,
-    "categories": true,
-    "footer": true
-  }
+  "animation": "fade"
 }
