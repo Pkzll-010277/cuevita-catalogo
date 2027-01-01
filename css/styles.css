@@ -1123,3 +1123,76 @@ body.dark .hero-foot b { color: #ff9878; }
 @media (prefers-reduced-motion: reduce) {
   .hero-image, .hero-spark-one { animation: none !important; }
 }
+
+
+/* HERO MOTION — entrada visible y respetuosa con el layout actual */
+.hero-copy .hero-kicker,
+.hero-copy h1,
+.hero-copy > p,
+.hero-copy .hero-cta {
+  opacity: 0;
+  animation: cuevitaHeroTextIn .72s cubic-bezier(.2,.75,.25,1) both;
+}
+.hero-copy .hero-kicker { animation-delay: .08s; }
+.hero-copy h1 { animation-delay: .2s; }
+.hero-copy > p { animation-delay: .34s; }
+.hero-copy .hero-cta { animation-delay: .48s; }
+
+/* La entrada usa opacity/clip-path; el movimiento existente conserva su transform y escala móvil. */
+.hero-art .hero-image {
+  opacity: 0;
+  animation-name: cuevitaHeroImageIn, heroImageFloat;
+  animation-duration: .95s, 5.5s;
+  animation-delay: .16s, 1.05s;
+  animation-timing-function: cubic-bezier(.2,.75,.25,1), ease-in-out;
+  animation-iteration-count: 1, infinite;
+  animation-fill-mode: both, none;
+}
+.hero-art .hero-image-glow {
+  animation: cuevitaHeroGlow 3.8s 1s ease-in-out infinite alternate;
+}
+.hero-art .hero-sticker {
+  animation: cuevitaStickerIn .6s .78s cubic-bezier(.2,.8,.3,1) both;
+}
+.hero-art .hero-spark-one {
+  animation: cuevitaSparkIn .55s .9s ease-out both, heroSpark 3s 1.45s ease-in-out infinite;
+}
+.hero-foot > span {
+  opacity: 0;
+  animation: cuevitaHeroTextIn .55s ease-out both;
+}
+.hero-foot > span:nth-child(1) { animation-delay: .45s; }
+.hero-foot > span:nth-child(2) { animation-delay: .57s; }
+.hero-foot > span:nth-child(3) { animation-delay: .69s; }
+
+@keyframes cuevitaHeroTextIn {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes cuevitaHeroImageIn {
+  from { opacity: 0; clip-path: inset(8% 8% 8% 8% round 22px); }
+  to { opacity: 1; clip-path: inset(0 0 0 0 round 0); }
+}
+@keyframes cuevitaHeroGlow {
+  from { opacity: .48; scale: .94; }
+  to { opacity: .92; scale: 1.04; }
+}
+@keyframes cuevitaStickerIn {
+  from { opacity: 0; scale: .72; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes cuevitaSparkIn {
+  from { opacity: 0; scale: .35; }
+  to { opacity: 1; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-copy .hero-kicker, .hero-copy h1, .hero-copy > p, .hero-copy .hero-cta,
+  .hero-art .hero-image, .hero-art .hero-image-glow, .hero-art .hero-sticker,
+  .hero-art .hero-spark-one, .hero-foot > span {
+    opacity: 1 !important;
+    animation: none !important;
+    translate: none !important;
+    scale: none !important;
+    clip-path: none !important;
+  }
+}
