@@ -1,13 +1,37 @@
 [
   {
-    "id": "1798819093542",
-    "titulo": "Carteras y chancletas listas para combinar",
-    "descripcion": "pasa por la tienda y consulta disponibilidad antes de que se agoten.",
+    "id": "1798728252023",
+    "titulo": "nueva coleccion",
+    "descripcion": "juguetes",
+    "imagen": "https://i.postimg.cc/Mpk3ZVTB/modelosteniswarior.png",
+    "textoBoton": "Ver colección",
+    "despuesDe": "calzado",
+    "tipoDestino": "producto",
+    "destino": "juguetes",
+    "orden": 1,
+    "activa": true
+  },
+  {
+    "id": "1798816915626",
+    "titulo": "Descubre lo nuevo",
+    "descripcion": "Nuevo en tienda",
     "imagen": "https://i.postimg.cc/0QVgk28c/promocion-2.webp",
     "textoBoton": "Ver colección",
     "despuesDe": "inicio",
     "tipoDestino": "categoria",
     "destino": "carteras",
+    "orden": 1,
+    "activa": true
+  },
+  {
+    "id": "1798835825956",
+    "titulo": "Nueva colección",
+    "descripcion": "Disponible en tienda",
+    "imagen": "https://i.postimg.cc/SNt8MRbw/vector-(1).png",
+    "textoBoton": "Ver colección",
+    "despuesDe": "Ropa",
+    "tipoDestino": "categoria",
+    "destino": "",
     "orden": 1,
     "activa": true
   }
