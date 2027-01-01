@@ -4,6 +4,8 @@
 const $ = (id) => document.getElementById(id);
 const CSV_URL = 'data/catalogo.csv';
 const PROMOS_URL = 'data/promociones.json';
+const STORE_CONFIG_URL = 'data/tienda-config.json';
+const STORE_CONFIG_CACHE_KEY = 'cuevita_tienda_config_cache_v1';
 const PROMOS_CACHE_KEY = 'cuevita_promociones_cache_v1';
 let promociones = [];
 const WHATSAPP_NUM = '5356382909';
@@ -81,6 +83,62 @@ function parsePrice(value) {
   return Number.isFinite(n) && n >= 0 ? n : 0;
 }
 
+
+const DEFAULT_STORE_CONFIG = {
+  eyebrow: 'TU TIENDA CERCANA ·',
+  title: 'Lo que necesitas,\nmás cerca de ti.',
+  subtitle: 'Explora el catálogo, elige tus productos y prepara tu pedido en unos pocos pasos.',
+  image: 'img/hero-puesto.webp',
+  button: 'Explorar productos',
+  buttonTarget: '#catalogo',
+  accent: '#bd5946',
+  background: '#f7f3ed',
+  text: '#29231f',
+  animation: 'float'
+};
+
+function applyStoreConfig(config) {
+  const d = { ...DEFAULT_STORE_CONFIG, ...(config && typeof config === 'object' ? config : {}) };
+  const hero = document.querySelector('.hero');
+  if (!hero) return;
+  const eyebrow = hero.querySelector('.hero-kicker');
+  const title = hero.querySelector('#hero-title');
+  const subtitle = hero.querySelector('.hero-copy > p');
+  const button = hero.querySelector('.hero-cta');
+  const image = hero.querySelector('.hero-image');
+  if (eyebrow) eyebrow.textContent = d.eyebrow || '';
+  if (title) title.textContent = d.title || DEFAULT_STORE_CONFIG.title;
+  if (subtitle) subtitle.textContent = d.subtitle || '';
+  if (button) {
+    button.textContent = d.button || 'Explorar productos';
+    const arrow = document.createElement('span'); arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '↘'; button.append(arrow);
+    button.href = d.buttonTarget === 'categorias' ? '#categorias-nav' : (d.buttonTarget || '#catalogo');
+    if (!/^#[-\w]+$/.test(button.getAttribute('href'))) button.href = '#catalogo';
+  }
+  if (image && d.image) {
+    if (/^(https:\/\/|\.\.\/|\.\/|img\/)/i.test(d.image)) image.src = d.image;
+    image.alt = d.title || 'Imagen de La Cuevita';
+  }
+  hero.style.setProperty('--store-accent', /^#[0-9a-f]{6}$/i.test(d.accent) ? d.accent : DEFAULT_STORE_CONFIG.accent);
+  hero.style.setProperty('--store-bg', /^#[0-9a-f]{6}$/i.test(d.background) ? d.background : DEFAULT_STORE_CONFIG.background);
+  hero.style.setProperty('--store-ink', /^#[0-9a-f]{6}$/i.test(d.text) ? d.text : DEFAULT_STORE_CONFIG.text);
+  hero.classList.remove('store-anim-float', 'store-anim-fade');
+  if (d.animation === 'float') hero.classList.add('store-anim-float');
+  if (d.animation === 'fade') hero.classList.add('store-anim-fade');
+}
+
+async function cargarDisenoTienda() {
+  let raw = '';
+  try {
+    const response = await fetch(STORE_CONFIG_URL, { cache: 'no-store' });
+    if (response.ok) raw = await response.text();
+  } catch (_) {}
+  if (raw) safeSet(STORE_CONFIG_CACHE_KEY, raw);
+  else raw = safeGet(STORE_CONFIG_CACHE_KEY, '');
+  try { applyStoreConfig(raw ? JSON.parse(raw) : DEFAULT_STORE_CONFIG); }
+  catch (_) { applyStoreConfig(DEFAULT_STORE_CONFIG); }
+}
+
 async function cargarPromociones(){
   let raw='';
   try{const r=await fetch(PROMOS_URL,{cache:'no-store'});if(r.ok)raw=await r.text();}catch(_){ }
@@ -100,6 +158,7 @@ function crearBannerPromocion(p){
 }
 
 async function cargarCatalogo() {
+  await cargarDisenoTienda();
   let text = '';
   try {
     const res = await fetch(CSV_URL, { cache: 'no-store' });
