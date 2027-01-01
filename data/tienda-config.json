@@ -8,5 +8,14 @@
   "accent": "#bd5946",
   "background": "#f7f3ed",
   "text": "#29231f",
-  "animation": "fade"
+  "animation": "fade",
+  "introTitle": "Tus ofertas",
+  "introSubtitle": "Encuentra tus próximos favoritos.",
+  "sections": {
+    "hero": true,
+    "intro": true,
+    "search": true,
+    "categories": true,
+    "footer": true
+  }
 }
