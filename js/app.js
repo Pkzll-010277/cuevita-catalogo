@@ -125,6 +125,39 @@ function applyStoreConfig(config) {
   hero.classList.remove('store-anim-float', 'store-anim-fade');
   if (d.animation === 'float') hero.classList.add('store-anim-float');
   if (d.animation === 'fade') hero.classList.add('store-anim-fade');
+
+  // Gestor de secciones: conserva el catálogo y todos sus identificadores funcionales.
+  const sections = d.sections && typeof d.sections === 'object' ? d.sections : {};
+  const setVisible = (selector, visible) => {
+    const el = document.querySelector(selector);
+    if (el) { el.hidden = visible === false; el.setAttribute('aria-hidden', String(visible === false)); }
+  };
+  setVisible('.hero', sections.hero);
+  setVisible('.catalog-intro', sections.intro);
+  setVisible('.search-bar', sections.search);
+  setVisible('#categorias-nav', sections.categories);
+  setVisible('.site-footer', sections.footer);
+  const intro = document.querySelector('.catalog-intro');
+  if (intro) {
+    const heading = intro.querySelector('h1,h2,h3');
+    const copy = intro.querySelector('p');
+    if (heading && d.introTitle) heading.textContent = d.introTitle;
+    if (copy && d.introSubtitle) copy.textContent = d.introSubtitle;
+  }
+
+  // Ordena solo elementos que realmente comparten padre; nunca mueve el catálogo.
+  const ordered = [
+    ['hero', document.querySelector('.hero')],
+    ['intro', document.querySelector('.catalog-intro')],
+    ['search', document.querySelector('.search-bar')],
+    ['categories', document.querySelector('#categorias-nav')]
+  ].filter(([, el]) => el);
+  const parent = ordered[0] && ordered[0][1].parentElement;
+  if (parent && ordered.every(([, el]) => el.parentElement === parent)) {
+    const rank = { hero: 1, intro: 2, search: 3, categories: 4 };
+    ordered.sort((a, b) => (rank[a[0]] || 99) - (rank[b[0]] || 99));
+    ordered.forEach(([, el]) => parent.appendChild(el));
+  }
 }
 
 async function cargarDisenoTienda() {
