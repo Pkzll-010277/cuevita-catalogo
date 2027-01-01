@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "id": "1798819093542",
+    "titulo": "Carteras y chancletas listas para combinar",
+    "descripcion": "pasa por la tienda y consulta disponibilidad antes de que se agoten.",
+    "imagen": "https://i.postimg.cc/0QVgk28c/promocion-2.webp",
+    "textoBoton": "Ver colección",
+    "despuesDe": "inicio",
+    "tipoDestino": "categoria",
+    "destino": "",
+    "orden": 1,
+    "activa": true
+  }
+]
