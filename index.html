@@ -96,6 +96,14 @@
 </head>
 <body id="top">
   <a class="skip-link" href="#catalogo">Saltar al catálogo</a>
+
+  <!-- NUEVO: aviso de estado de conexión -->
+  <div id="connection-banner" class="connection-banner hidden" role="status" aria-live="polite">
+    <span class="connection-dot" aria-hidden="true"></span>
+    <span id="connection-text">Sin conexión</span>
+    <button type="button" id="connection-info-btn" class="connection-info-btn" aria-label="Qué puedo hacer sin conexión">ℹ️</button>
+  </div>
+
   <header class="top-bar">
     <div class="brand">
       <img src="icons/punto-de-venta-192.png" alt="Logo de La Cuevita" class="brand-logo" onerror="this.style.display='none'">
@@ -148,6 +156,12 @@
 
     <div id="loading" class="loading">Cargando catálogo...</div>
 
+    <!-- NUEVO: aviso de catálogo posiblemente desactualizado -->
+    <div id="catalog-stale-notice" class="catalog-stale hidden" role="status">
+      Estás viendo una versión que puede no estar actualizada.
+      Última actualización: <strong id="catalog-last-update">—</strong>
+    </div>
+
     <section id="catalogo"></section>
   </main>
 
@@ -191,6 +205,14 @@
     </div>
     <button id="btn-ver-carrito" class="cart-bar-btn">Ver pedido 🛒</button>
   </div>
+
+  <!-- NUEVO: toast de catálogo actualizado -->
+  <div id="catalog-update-toast" class="catalog-toast hidden" role="status" aria-live="polite">
+    Catálogo actualizado
+  </div>
+
+  <!-- NUEVO: botón flotante permanente del tutorial -->
+  <button type="button" id="tutorial-fab" class="tutorial-fab" aria-label="Abrir tutorial ¿Cómo comprar?">📖</button>
 
   <!-- Modal de detalle / cantidad -->
   <div id="producto-modal" class="modal hidden" role="dialog" aria-modal="true">
@@ -293,6 +315,49 @@
     </div>
   </div>
 
+  <!-- NUEVO: modal informativo de modo sin conexión -->
+  <div id="offline-info-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="offline-info-title">
+    <div class="modal-content">
+      <button class="modal-close" id="offline-info-close" aria-label="Cerrar">✕</button>
+      <h2 id="offline-info-title">Estás sin conexión</h2>
+      <section class="checkout-section">
+        <h3>Puedes hacer sin internet</h3>
+        <ul>
+          <li>Ver el catálogo de la última actualización.</li>
+          <li>Consultar precios y descripciones guardadas.</li>
+          <li>Añadir productos al pedido y revisarlo.</li>
+          <li>Leer el tutorial «¿Cómo comprar?».</li>
+        </ul>
+      </section>
+      <section class="checkout-section">
+        <h3>Necesita internet</h3>
+        <ul>
+          <li>Confirmar existencias actuales.</li>
+          <li>Enviar el pedido por WhatsApp o SMS.</li>
+          <li>Recibir el catálogo más reciente.</li>
+        </ul>
+      </section>
+      <p class="cart-hint">Última actualización del catálogo: <strong id="offline-last-update">—</strong></p>
+    </div>
+  </div>
+
+  <!-- NUEVO: modal del tutorial interactivo -->
+  <div id="tutorial-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+    <div class="modal-content tutorial-content">
+      <button class="modal-close" id="tutorial-close" aria-label="Salir del tutorial">✕</button>
+      <div class="tutorial-progress" aria-hidden="true">
+        <span id="tutorial-progress-text">Paso 1 de 8</span>
+        <div class="tutorial-progress-bar"><span id="tutorial-progress-fill"></span></div>
+      </div>
+      <div id="tutorial-step" class="tutorial-step"></div>
+      <div class="tutorial-nav">
+        <button type="button" id="tutorial-prev" class="detalle-cta secondary">← Anterior</button>
+        <button type="button" id="tutorial-next" class="detalle-cta">Siguiente →</button>
+      </div>
+      <button type="button" id="tutorial-exit" class="tutorial-exit">Salir</button>
+    </div>
+  </div>
+
   <!-- Menú hamburguesa (drawer) -->
   <div class="cuevita-backdrop" id="cuevitaBackdrop" hidden></div>
   <nav class="cuevita-drawer" id="cuevitaDrawer" aria-label="Menú principal" hidden>
@@ -312,6 +377,8 @@
       <button type="button" class="cuevita-link" id="cuevitaBuscarBtn">Buscar producto</button>
       <button type="button" class="cuevita-link" id="cuevitaPedidoBtn">Mi pedido 🛒</button>
       <button type="button" class="cuevita-link" id="cuevitaQrBtn">Ver código QR 📱</button>
+      <!-- NUEVO: acceso permanente al tutorial desde el menú -->
+      <button type="button" class="cuevita-link" id="cuevitaTutorialBtn">¿Cómo comprar? 📖</button>
     </div>
 
     <div class="cuevita-drawer-actions">
@@ -387,6 +454,8 @@
     }
   </script>
   <script src="js/app.js"></script>
+  <!-- NUEVO: lógica del tutorial interactivo -->
+  <script src="js/tutorial.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" defer></script>
 
   <!-- OneSignal -->
