@@ -14,15 +14,6 @@ const CART_KEY = 'carrito_cuevita';
 const CATALOG_CACHE = 'catalogo_csv';
 const body = document.body;
 
-// NUEVO: metadatos de versión del catálogo
-const CATALOG_META_URL = 'data/catalogo-meta.json';
-const CATALOG_META_KEY = 'cuevita_catalogo_meta_v1';
-const CATALOG_STALE_HOURS = 24;
-let catalogoMeta = (() => {
-  try { return JSON.parse(safeGet(CATALOG_META_KEY, '{}')) || {}; }
-  catch { return {}; }
-})();
-
 function safeGet(key, fallback = '') {
   try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
 }
@@ -189,20 +180,6 @@ function crearBannerPromocion(p){
   });content.append(btn);banner.append(media,content);return banner;
 }
 
-// NUEVO: lectura de metadatos del catálogo
-async function cargarMetaCatalogo() {
-  try {
-    const res = await fetch(CATALOG_META_URL, { cache: 'no-store' });
-    if (!res.ok) return;
-    const meta = await res.json();
-    catalogoMeta = {
-      version: Number(meta.version) || 0,
-      updatedAt: meta.updatedAt || new Date().toISOString()
-    };
-    safeSet(CATALOG_META_KEY, JSON.stringify(catalogoMeta));
-  } catch (_) { /* se conserva la meta anterior */ }
-}
-
 async function cargarCatalogo() {
   await cargarDisenoTienda();
   let text = '';
@@ -230,12 +207,9 @@ async function cargarCatalogo() {
   productos.sort((a, b) => Number(String(b.destacado || '').toUpperCase() === 'SI') - Number(String(a.destacado || '').toUpperCase() === 'SI'));
   if ($('loading')) $('loading').hidden = true;
   await cargarPromociones();
-  await cargarMetaCatalogo();
   renderizarCategorias();
   renderizarProductos();
   actualizarBarraCarrito();
-  // NUEVO: aviso si el catálogo es antiguo o estamos sin conexión
-  if (estaOffline() || catalogoEsAntiguo()) mostrarAvisoDesactualizado();
 }
 
 function makeButton(text, className, onClick) {
@@ -286,8 +260,6 @@ function renderizarProductos() {
     msg.textContent = productos.length ? 'No hay productos que coincidan con tu búsqueda.' : 'El catálogo todavía no tiene productos disponibles.';
     cont.append(msg); return;
   }
-  // NUEVO: estado de frescura del catálogo
-  const offline = estaOffline() || catalogoEsAntiguo();
   list.forEach((p, index) => {
     const card = document.createElement('article');
     card.className = 'producto';
@@ -311,12 +283,9 @@ function renderizarProductos() {
     const name = document.createElement('h3'); name.textContent = p.nombre || 'Sin nombre'; card.append(name);
     if (p.descripcion) { const desc = document.createElement('p'); desc.className = 'desc'; desc.textContent = p.descripcion; card.append(desc); }
     const price = document.createElement('p'); price.className = 'precio'; price.textContent = money(parsePrice(p.precio)); card.append(price);
-    // NUEVO: pill «Pendiente de confirmar» si no hay conexión o el catálogo es antiguo
     const pill = document.createElement('span');
-    const pendiente = offline && !status.agotado;
-    pill.className = `estado-pill ${status.agotado ? 'agotado' : pendiente ? 'pendiente' : status.pocas ? 'pocas' : 'disponible'}`;
-    pill.textContent = status.agotado ? 'Agotado' : pendiente ? 'Pendiente de confirmar' : status.pocas ? '¡Últimas unidades!' : 'Disponible';
-    card.append(pill);
+    pill.className = `estado-pill ${status.agotado ? 'agotado' : status.pocas ? 'pocas' : 'disponible'}`;
+    pill.textContent = status.agotado ? 'Agotado' : status.pocas ? '¡Últimas unidades!' : 'Disponible'; card.append(pill);
     const open = () => abrirModalProducto(p);
     card.addEventListener('click', open);
     card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
@@ -359,11 +328,8 @@ function abrirModalProducto(p) {
   $('detalle-desc').hidden = !p.descripcion;
   const status = estadoProducto(p);
   const badge = $('detalle-estado');
-  // NUEVO: pill coherente con el estado de conexión
-  const offline = estaOffline() || catalogoEsAntiguo();
-  const pendiente = offline && !status.agotado;
-  badge.textContent = status.agotado ? 'Agotado' : pendiente ? 'Pendiente de confirmar' : status.pocas ? '¡Últimas unidades!' : 'Disponible';
-  badge.className = `detalle-estado estado-pill ${status.agotado ? 'agotado' : pendiente ? 'pendiente' : status.pocas ? 'pocas' : 'disponible'}`;
+  badge.textContent = status.agotado ? 'Agotado' : status.pocas ? '¡Últimas unidades!' : 'Disponible';
+  badge.className = `detalle-estado estado-pill ${status.agotado ? 'agotado' : status.pocas ? 'pocas' : 'disponible'}`;
   $('qty-input').value = '1'; updateProductTotal();
   const precioValido = parsePrice(p.precio) > 0;
   $('btn-add-cart').disabled = status.agotado || !precioValido;
@@ -507,13 +473,6 @@ function construirMensajePedido(details) {
   return msg;
 }
 $('checkout-confirm')?.addEventListener('click', () => {
-  // NUEVO: bloquear envío sin conexión
-  if (estaOffline()) {
-    const error = $('checkout-error');
-    error.textContent = 'Necesitas conexión para enviar el pedido. Tus datos quedan guardados; vuelve a intentarlo cuando tengas internet.';
-    error.hidden = false;
-    return;
-  }
   const name = $('checkout-name').value.trim();
   const phone = $('checkout-phone').value.trim();
   const delivery = selectedDelivery();
@@ -529,130 +488,14 @@ $('checkout-confirm')?.addEventListener('click', () => {
 });
 $('btn-enviar-sms')?.addEventListener('click', () => {
   if (!carrito.length) { alert('Tu pedido está vacío.'); return; }
-  // NUEVO: bloquear SMS sin conexión
-  if (estaOffline()) { mostrarToast('Necesitas conexión para enviar el SMS'); return; }
   const lines = carrito.map((x) => `${x.nombre} × ${x.cantidad} — ${money(x.precio * x.cantidad)}`).join('\n');
   window.location.href = `sms:${SMS_NUM}?body=${encodeURIComponent(`Pedido La Cuevita\n${lines}\nTotal: ${money(cartTotals().subtotal)}`)}`;
 });
 
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  ['checkout-modal', 'cart-modal', 'producto-modal', 'offline-info-modal', 'tutorial-modal'].forEach((id) => $(id)?.classList.add('hidden'));
+  ['checkout-modal', 'cart-modal', 'producto-modal'].forEach((id) => $(id)?.classList.add('hidden'));
 });
 
-/* =========================================================
-   NUEVO: Estado de conexión
-   ========================================================= */
-const connectionBanner = $('connection-banner');
-const connectionText = $('connection-text');
-const offlineInfoModal = $('offline-info-modal');
-
-function estaOffline() { return !navigator.onLine; }
-
-function actualizarConexion() {
-  const offline = estaOffline();
-  body.classList.toggle('is-offline', offline);
-  connectionBanner?.classList.toggle('hidden', !offline);
-  if (connectionText) connectionText.textContent = offline ? 'Sin conexión' : 'Conectado';
-
-  if (offline) {
-    mostrarAvisoDesactualizado();
-  } else {
-    ocultarAvisoDesactualizado();
-    comprobarVersionCatalogo();
-  }
-
-  renderizarProductos();
-
-  // Refresca el pill del modal de producto si está abierto
-  if (!$('producto-modal')?.classList.contains('hidden') && productoActual) {
-    const status = estadoProducto(productoActual);
-    const badge = $('detalle-estado');
-    if (badge) {
-      const pendiente = offline && !status.agotado;
-      badge.textContent = status.agotado ? 'Agotado' : pendiente ? 'Pendiente de confirmar' : status.pocas ? '¡Últimas unidades!' : 'Disponible';
-      badge.className = `detalle-estado estado-pill ${status.agotado ? 'agotado' : pendiente ? 'pendiente' : status.pocas ? 'pocas' : 'disponible'}`;
-    }
-  }
-}
-
-window.addEventListener('online', actualizarConexion);
-window.addEventListener('offline', actualizarConexion);
-
-$('connection-info-btn')?.addEventListener('click', () => {
-  const fecha = catalogoMeta.updatedAt ? new Date(catalogoMeta.updatedAt).toLocaleString('es-ES') : '—';
-  const el = $('offline-last-update'); if (el) el.textContent = fecha;
-  offlineInfoModal?.classList.remove('hidden');
-});
-$('offline-info-close')?.addEventListener('click', () => offlineInfoModal?.classList.add('hidden'));
-offlineInfoModal?.addEventListener('click', (e) => { if (e.target === offlineInfoModal) offlineInfoModal.classList.add('hidden'); });
-
-/* =========================================================
-   NUEVO: Aviso de catálogo desactualizado + toast
-   ========================================================= */
-function catalogoEsAntiguo() {
-  if (!catalogoMeta.updatedAt) return false;
-  const horas = (Date.now() - new Date(catalogoMeta.updatedAt).getTime()) / 36e5;
-  return horas > CATALOG_STALE_HOURS;
-}
-function mostrarAvisoDesactualizado() {
-  const el = $('catalog-stale-notice'); if (!el || !catalogoMeta.updatedAt) return;
-  const fechaEl = $('catalog-last-update');
-  if (fechaEl) fechaEl.textContent = new Date(catalogoMeta.updatedAt).toLocaleString('es-ES');
-  el.classList.remove('hidden');
-}
-function ocultarAvisoDesactualizado() { $('catalog-stale-notice')?.classList.add('hidden'); }
-
-let toastTimer = null;
-function mostrarToast(texto) {
-  const el = $('catalog-update-toast'); if (!el) return;
-  el.textContent = texto; el.classList.remove('hidden');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
-}
-
-/* =========================================================
-   NUEVO: Comprobación de versión del catálogo
-   ========================================================= */
-async function comprobarVersionCatalogo() {
-  if (estaOffline()) return;
-  try {
-    const res = await fetch(CATALOG_META_URL, { cache: 'no-store' });
-    if (!res.ok) return;
-    const meta = await res.json();
-    const versionActual = Number(catalogoMeta.version || 0);
-    const versionNueva = Number(meta.version || 0);
-    if (!Number.isFinite(versionNueva) || versionNueva <= versionActual) return;
-
-    const csvRes = await fetch(CSV_URL, { cache: 'no-store' });
-    if (!csvRes.ok) return;
-    const text = await csvRes.text();
-    const nuevos = parseCSV(text);
-    if (!nuevos.length) return;
-
-    productos = nuevos;
-    productos.sort((a, b) => Number(String(b.destacado || '').toUpperCase() === 'SI') - Number(String(a.destacado || '').toUpperCase() === 'SI'));
-    safeSet(CATALOG_CACHE, text);
-    catalogoMeta = { version: versionNueva, updatedAt: meta.updatedAt || new Date().toISOString() };
-    safeSet(CATALOG_META_KEY, JSON.stringify(catalogoMeta));
-
-    renderizarCategorias();
-    renderizarProductos();
-    actualizarBarraCarrito();
-    ocultarAvisoDesactualizado();
-    mostrarToast('Catálogo actualizado');
-  } catch (err) {
-    console.info('[Cuevita] No se pudo comprobar la versión del catálogo:', err);
-  }
-}
-
-setInterval(() => { if (document.visibilityState === 'visible') comprobarVersionCatalogo(); }, 5 * 60 * 1000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') comprobarVersionCatalogo(); });
-window.addEventListener('pageshow', comprobarVersionCatalogo);
-
-/* =========================================================
-   Arranque
-   ========================================================= */
-actualizarConexion();
 cargarCatalogo();
 actualizarBarraCarrito();
